@@ -77,7 +77,11 @@ dart analyze
 Package tests:
 
 ```bash
+(cd packages/narrative_session && dart test)
+(cd packages/narrative_actors && flutter test)
 (cd packages/world_map && flutter test)
 (cd packages/traffic_sim && dart test)
 (cd example && flutter test)
 ```
+
+GitHub Actions runs each package as its own job on every push and pull request.
