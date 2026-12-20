@@ -31,15 +31,13 @@
       <h1 id="getting-started">Getting started</h1>
 <h2 id="import-the-whole-engine">Import the whole engine</h2>
 <pre><code>dependencies:
-  triebwerk:
-    path: ../triebwerk</code></pre>
+  triebwerk: ^0.0.1</code></pre>
 <pre><code>import &#x27;package:triebwerk/triebwerk.dart&#x27;;</code></pre>
 <p>That single import exposes session, actors, world map, and traffic.</p>
 <h2 id="import-one-module">Import one module</h2>
 <p>Depend on the module package and import it directly:</p>
 <pre><code>dependencies:
-  triebwerk_world_map:
-    path: ../triebwerk/packages/triebwerk_world_map</code></pre>
+  triebwerk_world_map: ^0.0.1</code></pre>
 <pre><code>import &#x27;package:triebwerk_world_map/triebwerk_world_map.dart&#x27;;</code></pre>
 <p>The same pattern works for <code>triebwerk_narrative_session</code>, <code>triebwerk_narrative_actors</code>, and <code>triebwerk_traffic_sim</code>.</p>
 <p>The umbrella package also offers thin module libraries if a host already depends on <code>triebwerk</code> but wants a narrower import:</p>

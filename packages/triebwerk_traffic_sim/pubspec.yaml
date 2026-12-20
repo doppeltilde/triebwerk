@@ -1,7 +1,12 @@
 name: triebwerk_traffic_sim
 description: A pure Dart top-down traffic simulation with a renderer interface.
-publish_to: "none"
 version: 0.0.1
+homepage: https://doppeltilde.github.io/triebwerk/packages/triebwerk_traffic_sim.html
+repository: https://github.com/doppeltilde/triebwerk
+issue_tracker: https://github.com/doppeltilde/triebwerk/issues
+topics:
+  - game
+  - simulation
 resolution: workspace
 
 environment:

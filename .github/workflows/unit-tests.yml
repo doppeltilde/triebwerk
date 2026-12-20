@@ -21,6 +21,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Check shared version
+        run: python3 tool/sync_version.py --check
+
       - name: Analyze
         run: dart analyze
 
@@ -123,3 +126,22 @@ jobs:
       - name: Test
         working-directory: example
         run: flutter test
+
+  publish-dry-run:
+    name: Publish dry-run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Dry-run publish
+        run: python3 tool/publish.py --dry-run

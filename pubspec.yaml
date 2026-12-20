@@ -1,7 +1,13 @@
 name: triebwerk
 description: Triebwerk, the modular narrative game engine.
-publish_to: "none"
 version: 0.0.1
+homepage: https://doppeltilde.github.io/triebwerk/
+repository: https://github.com/doppeltilde/triebwerk
+issue_tracker: https://github.com/doppeltilde/triebwerk/issues
+topics:
+  - game
+  - engine
+  - flutter
 
 environment:
   sdk: ">=3.12.0 <4.0.0"
@@ -16,14 +22,10 @@ workspace:
 dependencies:
   flutter:
     sdk: flutter
-  triebwerk_narrative_session:
-    path: packages/triebwerk_narrative_session
-  triebwerk_narrative_actors:
-    path: packages/triebwerk_narrative_actors
-  triebwerk_world_map:
-    path: packages/triebwerk_world_map
-  triebwerk_traffic_sim:
-    path: packages/triebwerk_traffic_sim
+  triebwerk_narrative_session: ^0.0.1
+  triebwerk_narrative_actors: ^0.0.1
+  triebwerk_world_map: ^0.0.1
+  triebwerk_traffic_sim: ^0.0.1
 
 dev_dependencies:
   flutter_test:

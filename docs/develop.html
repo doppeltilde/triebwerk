@@ -46,6 +46,21 @@ python3 -m http.server --directory docs 8080</code></pre>
 <p>Open <code>http://localhost:8080</code>.</p>
 <p>To include API docs locally:</p>
 <pre><code>python3 tool/build_pages.py --api</code></pre>
+<h2 id="version">Version</h2>
+<p>All packages share the version in <a href="https://github.com/doppeltilde/triebwerk/blob/master/VERSION"><code>VERSION</code></a>.</p>
+<pre><code>python3 tool/sync_version.py
+python3 tool/sync_version.py --check</code></pre>
+<h2 id="publish">Publish</h2>
+<p>pub.dev automated publishing can update packages that already exist. The first <code>0.0.1</code> upload of each package still has to be done once with <code>dart pub publish</code>. After that, enable <strong>GitHub Actions</strong> publishing on each package admin page:</p>
+<ul><li>Repository: <code>doppeltilde/triebwerk</code></li><li>Tag pattern: <code>v{{version}}</code></li><li>Enable publishing from push events: on</li><li>Enable publishing from workflow_dispatch events: off</li><li>Require GitHub Actions environment: off</li></ul>
+<p>Publishing runs only when a matching version tag is pushed.</p>
+<p>Keep every package on the same version, then publish by pushing a matching tag:</p>
+<pre><code>python3 tool/sync_version.py
+git tag v0.0.2
+git push origin v0.0.2</code></pre>
+<p>The <code>Publish to pub.dev</code> workflow publishes the modules first, then the umbrella package.</p>
+<p>Local dry-run:</p>
+<pre><code>python3 tool/publish.py --dry-run</code></pre>
 <h2 id="github-pages">GitHub Pages</h2>
 <p>The <code>Docs</code> workflow builds the guide and dartdoc, then deploys to GitHub Pages.</p>
 <p>In the repository settings, set Pages source to <strong>GitHub Actions</strong>. After the workflow runs on <code>master</code>, the site is at:</p>

@@ -4,8 +4,7 @@
 
 ```yaml
 dependencies:
-  triebwerk:
-    path: ../triebwerk
+  triebwerk: ^0.0.1
 ```
 
 ```dart
@@ -20,8 +19,7 @@ Depend on the module package and import it directly:
 
 ```yaml
 dependencies:
-  triebwerk_world_map:
-    path: ../triebwerk/packages/triebwerk_world_map
+  triebwerk_world_map: ^0.0.1
 ```
 
 ```dart

@@ -1,0 +1,61 @@
+name: Publish to pub.dev
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+jobs:
+  publish:
+    name: Publish packages
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require a version tag
+        run: |
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            echo "Publishing is allowed only from a version tag."
+            exit 1
+          fi
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check tag matches VERSION
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "$version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match VERSION $version"
+            exit 1
+          fi
+          python3 tool/sync_version.py --check
+
+      - name: Analyze
+        run: dart analyze
+
+      - name: Test packages
+        run: |
+          (cd packages/triebwerk_narrative_session && dart test)
+          (cd packages/triebwerk_narrative_actors && flutter test)
+          (cd packages/triebwerk_world_map && flutter test)
+          (cd packages/triebwerk_traffic_sim && dart test)
+          (cd example && flutter test)
+
+      - name: Dry-run publish
+        run: python3 tool/publish.py --dry-run
+
+      - name: Publish
+        run: python3 tool/publish.py --force

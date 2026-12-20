@@ -24,6 +24,13 @@ The GitHub Pages site is built from [`docs/`](docs) and the module READMEs. Afte
 
 ```yaml
 dependencies:
+  triebwerk: ^0.0.1
+```
+
+For local development, a path dependency still works:
+
+```yaml
+dependencies:
   triebwerk:
     path: ../triebwerk
 ```
@@ -40,8 +47,7 @@ Depend on the module package and import it directly:
 
 ```yaml
 dependencies:
-  triebwerk_world_map:
-    path: ../triebwerk/packages/triebwerk_world_map
+  triebwerk_world_map: ^0.0.1
 ```
 
 ```dart
@@ -87,3 +93,5 @@ Package tests:
 ```
 
 GitHub Actions runs each package as its own job on every push and pull request.
+
+All packages share the version in [`VERSION`](VERSION). After the first pub.dev upload, push a `v{{version}}` tag to publish every package from GitHub Actions. Branch pushes and manual workflow runs do not publish.

@@ -1,7 +1,12 @@
 name: triebwerk_narrative_actors
 description: Walkable player, NPCs, ambient people, pets, and interior props.
-publish_to: "none"
 version: 0.0.1
+homepage: https://doppeltilde.github.io/triebwerk/packages/triebwerk_narrative_actors.html
+repository: https://github.com/doppeltilde/triebwerk
+issue_tracker: https://github.com/doppeltilde/triebwerk/issues
+topics:
+  - game
+  - flutter
 resolution: workspace
 
 environment:
@@ -11,8 +16,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.13.0
-  triebwerk_narrative_session:
-    path: ../triebwerk_narrative_session
+  triebwerk_narrative_session: ^0.0.1
 
 dev_dependencies:
   flutter_test:
