@@ -1,0 +1,45 @@
+name: Unit tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: dart analyze
+
+      - name: narrative_session
+        working-directory: packages/narrative_session
+        run: dart test
+
+      - name: narrative_actors
+        working-directory: packages/narrative_actors
+        run: flutter test
+
+      - name: world_map
+        working-directory: packages/world_map
+        run: flutter test
+
+      - name: traffic_sim
+        working-directory: packages/traffic_sim
+        run: dart test
+
+      - name: example
+        working-directory: example
+        run: flutter test

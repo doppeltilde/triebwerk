@@ -1,0 +1,6 @@
+include: package:lints/recommended.yaml
+
+analyzer:
+  exclude:
+    # Compiled by a Flutter host. The sim library itself stays free of dart:ui.
+    - lib/render/canvas_renderer.dart

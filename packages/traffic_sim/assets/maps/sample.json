@@ -1,0 +1,83 @@
+{
+  "name": "sample",
+  "palette": "sage",
+  "bounds": [0, 0, 1100, 760],
+  "nodes": [
+    {"id": "n1", "x": 120, "y": 150, "type": "endpoint"},
+    {"id": "n2", "x": 280, "y": 150, "type": "junction"},
+    {"id": "n3", "x": 460, "y": 150, "type": "roundabout"},
+    {"id": "n4", "x": 640, "y": 150, "type": "junction"},
+    {"id": "n5", "x": 860, "y": 150, "type": "endpoint"},
+    {"id": "n6", "x": 120, "y": 320, "type": "junction"},
+    {"id": "n7", "x": 280, "y": 320, "type": "junction"},
+    {"id": "n8", "x": 460, "y": 320, "type": "roundabout"},
+    {"id": "n9", "x": 640, "y": 320, "type": "junction"},
+    {"id": "n10", "x": 860, "y": 320, "type": "junction"},
+    {"id": "n11", "x": 120, "y": 560, "type": "endpoint"},
+    {"id": "n12", "x": 280, "y": 560, "type": "junction"},
+    {"id": "n13", "x": 460, "y": 560, "type": "roundabout"},
+    {"id": "n14", "x": 640, "y": 560, "type": "junction"},
+    {"id": "n15", "x": 860, "y": 560, "type": "endpoint"},
+    {"id": "n16", "x": 460, "y": 60, "type": "endpoint"},
+    {"id": "n17", "x": 460, "y": 680, "type": "endpoint"},
+    {"id": "n18", "x": 1020, "y": 320, "type": "endpoint"},
+    {"id": "n19", "x": 40, "y": 320, "type": "endpoint"},
+    {"id": "n20", "x": 700, "y": 60, "type": "endpoint"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "n1", "to": "n2", "points": [[120, 150], [280, 150]], "speedLimit": 42},
+    {"id": "e2", "from": "n2", "to": "n3", "points": [[280, 150], [370, 140], [460, 150]], "speedLimit": 42},
+    {"id": "e3", "from": "n3", "to": "n4", "points": [[460, 150], [640, 150]], "speedLimit": 42},
+    {"id": "e4", "from": "n4", "to": "n5", "points": [[640, 150], [860, 150]], "speedLimit": 42},
+    {"id": "e5", "from": "n6", "to": "n7", "points": [[120, 320], [280, 320]], "speedLimit": 40},
+    {"id": "e6", "from": "n7", "to": "n8", "points": [[280, 320], [460, 320]], "speedLimit": 40},
+    {"id": "e7", "from": "n8", "to": "n9", "points": [[460, 320], [640, 320]], "speedLimit": 40},
+    {"id": "e8", "from": "n9", "to": "n10", "points": [[640, 320], [860, 320]], "speedLimit": 40},
+    {"id": "e9", "from": "n11", "to": "n12", "points": [[120, 560], [280, 560]], "speedLimit": 38},
+    {"id": "e10", "from": "n12", "to": "n13", "points": [[280, 560], [460, 560]], "speedLimit": 38},
+    {"id": "e11", "from": "n13", "to": "n14", "points": [[460, 560], [640, 560]], "speedLimit": 38},
+    {"id": "e12", "from": "n14", "to": "n15", "points": [[640, 560], [860, 560]], "speedLimit": 38},
+    {"id": "e13", "from": "n2", "to": "n7", "points": [[280, 150], [280, 320]], "speedLimit": 36},
+    {"id": "e14", "from": "n7", "to": "n12", "points": [[280, 320], [280, 430], [280, 560]], "speedLimit": 34, "bridge": true},
+    {"id": "e15", "from": "n4", "to": "n9", "points": [[640, 150], [640, 320]], "speedLimit": 36},
+    {"id": "e16", "from": "n9", "to": "n14", "points": [[640, 320], [640, 430], [640, 560]], "speedLimit": 34, "bridge": true},
+    {"id": "e17", "from": "n3", "to": "n8", "points": [[460, 150], [460, 320]], "speedLimit": 30},
+    {"id": "e18", "from": "n8", "to": "n13", "points": [[460, 320], [460, 430], [460, 560]], "speedLimit": 30},
+    {"id": "e19", "from": "n16", "to": "n3", "points": [[460, 60], [460, 150]], "speedLimit": 36},
+    {"id": "e20", "from": "n13", "to": "n17", "points": [[460, 560], [460, 680]], "speedLimit": 34},
+    {"id": "e21", "from": "n10", "to": "n18", "points": [[860, 320], [1020, 320]], "speedLimit": 40},
+    {"id": "e22", "from": "n19", "to": "n6", "points": [[40, 320], [120, 320]], "speedLimit": 36},
+    {"id": "e23", "from": "n6", "to": "n1", "points": [[120, 320], [120, 150]], "speedLimit": 34},
+    {"id": "e24", "from": "n6", "to": "n11", "points": [[120, 320], [120, 430], [120, 560]], "speedLimit": 32},
+    {"id": "e25", "from": "n16", "to": "n20", "points": [[460, 60], [520, 36], [620, 36], [700, 60]], "speedLimit": 80, "highway": true, "number": 4, "oneWay": false}
+  ],
+  "houses": [
+    {"id": "h1", "node": "n1", "x": 96, "y": 118, "color": 0},
+    {"id": "h2", "node": "n5", "x": 888, "y": 118, "color": 1},
+    {"id": "h3", "node": "n11", "x": 92, "y": 590, "color": 2},
+    {"id": "h4", "node": "n15", "x": 890, "y": 590, "color": 0},
+    {"id": "h5", "node": "n16", "x": 430, "y": 36, "color": 1},
+    {"id": "h6", "node": "n17", "x": 492, "y": 700, "color": 2},
+    {"id": "h7", "node": "n18", "x": 1040, "y": 292, "color": 0},
+    {"id": "h8", "node": "n19", "x": 28, "y": 292, "color": 1}
+  ],
+  "destinations": [
+    {"id": "d1", "node": "n4", "x": 680, "y": 112, "color": 0, "demand": 3},
+    {"id": "d2", "node": "n7", "x": 310, "y": 286, "color": 1, "demand": 2},
+    {"id": "d3", "node": "n12", "x": 316, "y": 596, "color": 2, "demand": 4},
+    {"id": "d4", "node": "n10", "x": 900, "y": 286, "color": 0, "demand": 2},
+    {"id": "d5", "node": "n14", "x": 676, "y": 596, "color": 1, "demand": 3}
+  ],
+  "water": [
+    [[0, 400], [180, 412], [360, 396], [560, 418], [760, 402], [1100, 414], [1100, 470], [760, 458], [520, 474], [280, 456], [0, 468]]
+  ],
+  "parks": [
+    [[150, 190], [230, 186], [246, 250], [168, 262]],
+    [[700, 190], [800, 200], [790, 270], [710, 258]],
+    [[500, 590], [590, 586], [600, 650], [510, 658]]
+  ],
+  "labels": [
+    {"text": "NORTH ROAD", "x": 300, "y": 128},
+    {"text": "RIVER", "x": 40, "y": 430}
+  ]
+}
