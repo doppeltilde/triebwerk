@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting started · Triebwerk</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <a class="brand" href="index.html">Triebwerk</a>
+<div class="tag">Narrative game engine</div>
+<div class="section">Guide</div><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="example.html">Example</a></li>
+<li><a href="develop.html">Develop</a></li>
+</ul>
+<div class="section">Packages</div><ul>
+<li><a href="packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
+<li><a href="packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
+<li><a href="packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
+</ul>
+<div class="section">Reference</div><ul>
+<li><a href="api/index.html">API</a></li>
+</ul>
+    </nav>
+    <main>
+      <h1 id="getting-started">Getting started</h1>
+<h2 id="import-the-whole-engine">Import the whole engine</h2>
+<pre><code>dependencies:
+  triebwerk:
+    path: ../triebwerk</code></pre>
+<pre><code>import &#x27;package:triebwerk/triebwerk.dart&#x27;;</code></pre>
+<p>That single import exposes session, actors, world map, and traffic.</p>
+<h2 id="import-one-module">Import one module</h2>
+<p>Depend on the module package and import it directly:</p>
+<pre><code>dependencies:
+  triebwerk_world_map:
+    path: ../triebwerk/packages/triebwerk_world_map</code></pre>
+<pre><code>import &#x27;package:triebwerk_world_map/triebwerk_world_map.dart&#x27;;</code></pre>
+<p>The same pattern works for <code>triebwerk_narrative_session</code>, <code>triebwerk_narrative_actors</code>, and <code>triebwerk_traffic_sim</code>.</p>
+<p>The umbrella package also offers thin module libraries if a host already depends on <code>triebwerk</code> but wants a narrower import:</p>
+<pre><code>import &#x27;package:triebwerk/triebwerk_world_map.dart&#x27;;
+import &#x27;package:triebwerk/triebwerk_narrative_session.dart&#x27;;
+import &#x27;package:triebwerk/triebwerk_narrative_actors.dart&#x27;;
+import &#x27;package:triebwerk/triebwerk_traffic_sim.dart&#x27;;</code></pre>
+<h2 id="versions">Versions</h2>
+<p>Every Triebwerk package is currently <code>0.0.1</code>.</p>
+      <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
+    </main>
+  </div>
+</body>
+</html>

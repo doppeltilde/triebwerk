@@ -1,5 +1,7 @@
 # triebwerk_traffic_sim
 
+![triebwerk_traffic_sim](banner.png)
+
 Part of [Triebwerk](../../README.md). A top-down traffic simulation in plain Dart. The `sim/` library does not import `dart:ui` or Flutter. Your engine implements `Renderer` and calls `update` and `render` each frame.
 
 `render/canvas_renderer.dart` is a reference adapter for a `dart:ui` canvas. It is compiled by a Flutter host. The sim library does not import `dart:ui` or Flutter, and headless tests use `NullRenderer`.

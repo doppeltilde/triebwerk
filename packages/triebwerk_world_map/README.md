@@ -1,5 +1,7 @@
 # triebwerk_world_map
 
+![triebwerk_world_map](banner.png)
+
 Part of [Triebwerk](../../README.md). Seeded world generation and the world-map canvas. The same integer seed always rebuilds the same continent, biomes, settlements, roads, rivers, and climate.
 
 Public entry points are exported from `lib/triebwerk_world_map.dart`.

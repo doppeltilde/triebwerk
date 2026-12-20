@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>triebwerk_traffic_sim · Triebwerk</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <a class="brand" href="../index.html">Triebwerk</a>
+<div class="tag">Narrative game engine</div>
+<div class="section">Guide</div><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../example.html">Example</a></li>
+<li><a href="../develop.html">Develop</a></li>
+</ul>
+<div class="section">Packages</div><ul>
+<li><a href="../packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
+<li><a href="../packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="../packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
+<li><a href="../packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
+</ul>
+<div class="section">Reference</div><ul>
+<li><a href="../api/index.html">API</a></li>
+</ul>
+    </nav>
+    <main>
+      <h1 id="triebwerk-traffic-sim">triebwerk_traffic_sim</h1>
+<p><img src="../assets/packages/triebwerk_traffic_sim.png" alt="triebwerk_traffic_sim"></p>
+<p>Part of <a href="../index.html">Triebwerk</a>. A top-down traffic simulation in plain Dart. The <code>sim/</code> library does not import <code>dart:ui</code> or Flutter. Your engine implements <code>Renderer</code> and calls <code>update</code> and <code>render</code> each frame.</p>
+<p><code>render/canvas_renderer.dart</code> is a reference adapter for a <code>dart:ui</code> canvas. It is compiled by a Flutter host. The sim library does not import <code>dart:ui</code> or Flutter, and headless tests use <code>NullRenderer</code>.</p>
+<h2 id="hook-it-into-a-loop">Hook it into a loop</h2>
+<pre><code>import &#x27;dart:convert&#x27;;
+import &#x27;dart:io&#x27;;
+import &#x27;package:triebwerk_traffic_sim/triebwerk_traffic_sim.dart&#x27;;
+
+final json = jsonDecode(File(&#x27;assets/maps/sample.json&#x27;).readAsStringSync());
+final sim = Simulation(MapData.fromJson(json as Map&lt;String, dynamic&gt;));
+final camera = Camera()
+  ..boundsMax = sim.map.boundsMax;
+
+void frame(double dt, Renderer myRenderer) {
+  sim.update(dt);
+  sim.render(myRenderer, camera);
+}
+
+// Input stays in the host:
+// camera.pan(delta);
+// camera.zoomBy(1.1);
+// sim.toggleOneWay(edgeId);
+// sim.cycleJunction(nodeId);
+// sim.hitTest(camera.screenToWorld(pointer));</code></pre>
+<p><code>update</code> accumulates time and steps at 1/60 s. Rendering interpolates car positions with the leftover fraction.</p>
+<h2 id="add-a-location">Add a location</h2>
+<ol><li>Export roads as Overpass JSON, or draw the graph by hand.</li><li>Convert a download with <code>dart run tool/osm_to_map.dart extract.json assets/maps/harbor.json</code>.</li><li>Add houses, destinations, water, parks, and labels to the JSON.</li><li>Load it with <code>MapData.fromJson</code>.</li></ol>
+<p>Node <code>type</code> is <code>normal</code>, <code>junction</code>, <code>roundabout</code>, or <code>endpoint</code>. An edge lists <code>points</code>, <code>speedLimit</code>, and optional <code>oneWay</code>, <code>bridge</code>, <code>highway</code>, and <code>number</code>.</p>
+<p>The bundled sample is <code>assets/maps/sample.json</code>: 20 nodes, 3 roundabouts, a river, 2 bridges, 1 highway, 8 houses, and 5 destinations.</p>
+<h2 id="add-a-palette">Add a palette</h2>
+<p>Add a <code>Palette</code> constant in <code>lib/sim/palette.dart</code> and put it in <code>Palette.all</code>. Set <code>&quot;palette&quot;</code> in the map JSON to that name. Each theme uses land, a darker patch, water, road, curb, ink, and one accent, plus the building colors used by houses and destinations.</p>
+<h2 id="algorithms">Algorithms</h2>
+<h3 id="fixed-step-and-interpolation">Fixed step and interpolation</h3>
+<p><code>simulation.dart</code></p>
+<ul><li><code>update(dt)</code> adds frame time to an accumulator and runs <code>_step</code> while the accumulator is at least <code>config.step</code> (default <code>1/60</code>).</li><li>Leftover time becomes <code>alpha = accum / step</code>.</li><li><code>drawPosition</code> lerps the previous and current positions by <code>alpha</code>.</li><li><code>drawHeading</code> uses <code>lerpAngle</code> so the heading takes the short way around the circle.</li></ul>
+<h3 id="road-polyline-sampling">Road polyline sampling</h3>
+<p><code>road.dart</code></p>
+<ul><li>Each edge caches cumulative arc lengths (<code>_measure</code>).</li><li><strong><code>pointAt</code></strong> binary-searches the cumulative array (<code>_segment</code>) and lerps inside the hit segment.</li><li><strong><code>tangentAt</code></strong> is the unit direction of that segment.</li><li><strong><code>curvatureAt</code></strong> is the absolute heading change between tangents 4 units before and after the sample, divided by 8.</li></ul>
+<p>Cars sit on a lane offset: the tangent’s left-hand normal, scaled by half the lane width, then applied to the right of travel.</p>
+<h3 id="a-routing">A* routing</h3>
+<p><code>pathfind.dart</code> <code>findRoute</code></p>
+<ul><li>Graph: road edges. A two-way edge can be entered from either end. A one-way edge can be entered only from <code>from</code>.</li><li>Cost of a hop: <code>edge.length / edge.speedLimit</code> (travel time at the posted limit).</li><li>Heuristic: Euclidean distance to the goal divided by the maximum speed limit on the map. That heuristic is admissible because no edge is faster than <code>maxSpeed</code>.</li><li>Open set: a linear scan for the lowest <code>f</code>. Maps are small, so there is no heap.</li><li>The result is a list of edge ids and a forward/backward flag per hop.</li></ul>
+<p>Spawn, parking return trips, and tunnel continuation all call <code>findRoute</code>.</p>
+<h3 id="spatial-hash">Spatial hash</h3>
+<p><code>spatial_hash.dart</code></p>
+<ul><li>Uniform grid. Default cell size is <code>config.hashCell</code> (48).</li><li>Bucket key: <code>(x * 73856093) ^ (y * 19349663)</code> after flooring by cell size.</li><li><code>query</code> visits every cell that overlaps the axis-aligned square of the given radius, then the caller filters by edge and direction.</li><li>Buckets are cleared and reused each frame.</li></ul>
+<h3 id="spawn">Spawn</h3>
+<p><code>simulation.dart</code> <code>_spawn</code></p>
+<p>Each house counts down a timer. When it hits zero, the next interval is</p>
+<p><code>spawnInterval * (0.45 + U(0,1) * 1.1) + U(0,1) * spawnJitter</code>.</p>
+<p>The destination is a random destination with the same <code>colorId</code>, or the first destination if none match. A car is taken from a pool when one is free.</p>
+<h3 id="car-following-and-speed">Car following and speed</h3>
+<p><code>simulation.dart</code> <code>_targetSpeed</code>, <code>_gapAhead</code>, <code>_drive</code></p>
+<p>Target speed is the minimum of:</p>
+<ul><li><code>config.maxSpeed</code> and the edge speed limit</li><li><code>highwaySpeed</code> as a floor on highways</li><li><code>roundaboutSpeed</code> when the exit node is a roundabout</li><li>a curve limit <code>max(12, 18 / curvature)</code> when curvature exceeds <code>0.02</code></li><li>a follow limit when the gap to the car ahead on the same edge and direction is below <code>carLength + 22</code></li></ul>
+<p>Follow gap is <code>carLength + 6</code>. Desired follow speed is <code>max(0, (gap - followGap) * 2.4)</code>. If the gap is below <code>followGap</code>, the car stops.</p>
+<p>Speed then approaches the target with <code>accel</code> or <code>brake</code>. Heading approaches the lane tangent with exponential smoothing <code>1 - exp(-4.2 * dt)</code>.</p>
+<p>Gap queries use the spatial hash with radius <code>carLength + 28</code>.</p>
+<h3 id="junction-reservation">Junction reservation</h3>
+<p><code>simulation.dart</code></p>
+<ul><li>A car that reaches a junction or roundabout exit tries <code>_claim</code>. The node is held by one car id.</li><li><code>_mustStop</code> holds a car at the stop line (<code>carLength + 6</code> from the exit) when another car holds the node.</li><li>A car already inside the box (<code>left &lt;= 8</code>) is allowed to clear it.</li><li>The hold is released once the car has traveled <code>carLength + laneWidth + 8</code> onto the next edge, or when the car despawns. Holding across the whole next block would let two cars on a two-way street lock each other’s exits.</li></ul>
+<h3 id="traffic-lights">Traffic lights</h3>
+<p><code>_green</code>, used only when <code>config.lights</code> is true and the node is a junction.</p>
+<ul><li>Period is <code>config.lightPeriod</code> (default 6 s). The cycle is two periods.</li><li>East-west is green for <code>period - 0.9</code> seconds. North-south is green for the same window in the second half. The 0.9 s remainder is yellow/all-red.</li><li>Direction comes from the tangent: east-west when <code>|tx| &gt;= |ty|</code>.</li><li>A car already in the box ignores a red light so it can clear.</li></ul>
+<h3 id="roundabout-ring-lock">Roundabout ring lock</h3>
+<p><code>_ringBusy</code></p>
+<p>A car waiting to enter a roundabout stops if any other car currently holds that node. Combined with <code>_claim</code>, only one car occupies the ring entry at a time.</p>
+<h3 id="parking-and-tunnels">Parking and tunnels</h3>
+<ul><li>Default arrival: park for <code>parkSeconds</code> plus up to 0.6 s, fade with <code>parkLeft / parkSeconds</code>, then route home.</li><li><code>despawnAtEndpoints</code>: skip parking. On the outbound arrival, route from that node to the farthest other endpoint and continue. Arrival at an endpoint despawns the car.</li></ul>
+<h3 id="camera">Camera</h3>
+<p><code>camera.dart</code></p>
+<ul><li><code>worldToScreen</code>: <code>(world - position) * zoom</code></li><li><code>screenToWorld</code>: <code>position + screen / zoom</code></li><li>Zoom-to-focus keeps the world point under the pointer fixed: convert to world, change zoom, convert again, and pan by the difference.</li><li><code>fit</code> sets zoom to the smaller of width/world and height/world, then clamps.</li></ul>
+<h3 id="hit-test">Hit test</h3>
+<p><code>hitTest</code> returns the nearest node, house, or destination within 18 world units.</p>
+<h3 id="osm-import">OSM import</h3>
+<p><code>tool/osm_to_map.dart</code></p>
+<ul><li>Project lon/lat into a 1000×760 box (latitude flipped so north is up).</li><li>Snap projected points to a coarse grid (<code>round(value / grid) * grid</code>, default grid 18).</li><li><strong>Ramer–Douglas–Peucker</strong>: recursively drop points whose perpendicular distance to the chord is at most <code>epsilon</code> (default 12).</li><li>Node type from degree: 0–1 endpoint, 2 normal, 3+ junction.</li><li>Highway tags raise the speed limit to 80; other roads use 40.</li></ul>
+<h2 id="tests">Tests</h2>
+<pre><code>dart test</code></pre>
+<p>Tests cover arc-length sampling, A*, car following, junction reservation, and a 300-car step.</p>
+      <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
+    </main>
+  </div>
+</body>
+</html>

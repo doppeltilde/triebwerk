@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>triebwerk_world_map · Triebwerk</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <a class="brand" href="../index.html">Triebwerk</a>
+<div class="tag">Narrative game engine</div>
+<div class="section">Guide</div><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../example.html">Example</a></li>
+<li><a href="../develop.html">Develop</a></li>
+</ul>
+<div class="section">Packages</div><ul>
+<li><a href="../packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
+<li><a href="../packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="../packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
+<li><a href="../packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
+</ul>
+<div class="section">Reference</div><ul>
+<li><a href="../api/index.html">API</a></li>
+</ul>
+    </nav>
+    <main>
+      <h1 id="triebwerk-world-map">triebwerk_world_map</h1>
+<p><img src="../assets/packages/triebwerk_world_map.png" alt="triebwerk_world_map"></p>
+<p>Part of <a href="../index.html">Triebwerk</a>. Seeded world generation and the world-map canvas. The same integer seed always rebuilds the same continent, biomes, settlements, roads, rivers, and climate.</p>
+<p>Public entry points are exported from <code>lib/triebwerk_world_map.dart</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul><li>Builds a <code>MapWorld</code> from a seed (<code>generateTerrainWorld</code>).</li><li>Builds a terrain chart: highways, railways, and land-use marks (<code>generateTerrainChart</code>).</li><li>Paints the chart with <code>WorldMapPainter</code>, including era restyles (<code>WorldEra</code>).</li><li>Routes roads and rails onto land (<code>buildMapNetwork</code>).</li><li>Scores biome regions so the player can enter wilderness maps.</li></ul>
+<h2 id="algorithms">Algorithms</h2>
+<h3 id="deterministic-hashing-and-random-numbers">Deterministic hashing and random numbers</h3>
+<p><code>stable_rng.dart</code></p>
+<ul><li><strong>xmur3</strong> hashes a string into a 31-bit integer.</li><li><strong><code>childSeed</code></strong> mixes a parent seed with two labels so each generator (rivers, lakes, roads, biomes) gets its own stream.</li><li><strong>Mulberry32</strong> is a 32-bit PRNG. It is not a <code>dart:math</code> <code>Random</code>. Callers that need a shuffle use a manual Fisher–Yates loop.</li><li><strong><code>SeededRandom</code></strong> wraps Mulberry32 behind the <code>Random</code> interface.</li><li><strong><code>hash2</code></strong> hashes a lattice corner for noise.</li></ul>
+<h3 id="value-noise-and-fbm">Value noise and fBm</h3>
+<p><code>stable_rng.dart</code></p>
+<ul><li><strong>Value noise</strong> interpolates hashed lattice corners with a smoothstep (<code>t * t * (3 - 2t)</code>).</li><li><strong>fBm</strong> (fractional Brownian motion) sums four octaves of value noise. Amplitude halves and frequency doubles each octave. The result is divided by the amplitude sum.</li></ul>
+<p><code>TerrainField</code> uses fBm for elevation, moisture, and temperature.</p>
+<h3 id="climate-field-and-biome-scoring">Climate field and biome scoring</h3>
+<p><code>biome.dart</code></p>
+<p><code>TerrainField</code> samples three channels:</p>
+<ul><li><strong>Elevation</strong>: fBm ridge plus inland bias and the theme’s relief.</li><li><strong>Moisture</strong>: theme base moisture plus fBm.</li><li><strong>Temperature</strong>: theme base, a latitude term from <code>y</code>, local fBm, and cooling from elevation.</li></ul>
+<p><code>sample</code> ranks every biome allowed by the world theme. Each biome gets a score from elevation, moisture, temperature, and a near-coast flag (<code>_inland &lt; 0.22</code>). The top two biomes become <code>primary</code> and <code>secondary</code>. Palette mix is a constant <code>0.35</code>.</p>
+<p>Biomes: temperate, jungle, desert, badlands, savanna, mountains, alpine, boreal, steppe, tundra, wetlands, tropical coast, mediterranean, volcanic.</p>
+<h3 id="coast-mask">Coast mask</h3>
+<p><code>coast_mask.dart</code></p>
+<ul><li><code>terrainCoast(seed)</code> is <code>seed.abs() % 4</code> and picks which edge holds the sea.</li><li>The sea is a fixed polygon, mirrored or swapped for the other three sides.</li><li><strong><code>inWater</code></strong> is an even-odd ray cast against that polygon.</li><li><strong><code>coastPath</code></strong> draws the same polygon with quadratic mid-point curves.</li></ul>
+<p><code>TerrainField._inland</code> is a separate 0…1 distance from the sea edge, used by climate and rivers.</p>
+<h3 id="voronoi-biome-cells">Voronoi biome cells</h3>
+<p><code>voronoi.dart</code>, <code>biome_cells.dart</code></p>
+<p>Biome wash on the world map is a Voronoi diagram. Climate still comes from <code>TerrainField</code>; Voronoi only partitions the land so neighboring biomes share a border.</p>
+<ol><li>Place jittered sites on an 8×6 grid and keep the land sites. If fewer than 12 remain, fall back to a denser land grid.</li><li><strong>Lloyd relaxation</strong>, two passes: replace each site with the centroid of its cell. A centroid that lands in water keeps the old site.</li><li><strong>Half-plane clipping</strong>: start from the unit rectangle and clip against the perpendicular bisector of every other site (<code>clipCloserTo</code>). The bisector hit solves for the point equally distant from both sites.</li><li>Sample climate at the site and assign the cell’s biome.</li><li>Hit-testing uses even-odd <strong><code>polygonContains</code></strong>.</li></ol>
+<p><code>polygonCentroid</code> is the area-weighted centroid. Degenerate polygons fall back to the vertex average. Results are cached per seed.</p>
+<h3 id="settlement-kinds-and-layout">Settlement kinds and layout</h3>
+<p><code>seeded_terrain.dart</code></p>
+<ul><li><strong><code>_pickKinds</code></strong>: always include city, town, village, forest, and beach, then add the theme’s regional kinds, then shuffle.</li><li><strong>Rejection sampling</strong> (<code>_layout</code>): up to 80 attempts per kind. Keep a point if it is on land and at least <code>0.14</code> from every placed point.</li><li><strong>Kind bias</strong> (<code>_biasedPoint</code>): beaches sit near the coast edge; mountains sit inland.</li><li><strong>Fallback grid search</strong>: if rejection fails, score a 31×31 land grid by nearest-neighbor spacing minus distance to a preferred slot.</li></ul>
+<p>Names come from <code>generateCultureName</code>: pick a start and an end from the culture’s name bank.</p>
+<p><code>validateTerrainWorld</code> checks bounds, land, and that the theme matches the seed.</p>
+<h3 id="culture-regions">Culture regions</h3>
+<p><code>culture.dart</code></p>
+<ul><li>A seed selects a world theme (<code>worldThemeForSeed</code>).</li><li>Up to four culture-region centers are rejection-sampled on land.</li><li><code>cultureAt</code> returns the nearest culture region (Euclidean distance).</li><li><code>assignSettlementCultures</code> currently stamps every settlement with the theme culture.</li></ul>
+<h3 id="settlement-links">Settlement links</h3>
+<p><code>seeded_terrain.dart</code></p>
+<ul><li><strong>Prim MST</strong> (<code>_links</code>): start from the first settlement and always add the unused settlement closest to the tree.</li><li><strong>Biome links</strong> (<code>_biomeLinks</code>): each biome location connects to the nearest settlement.</li><li><strong>Locked trail</strong>: the ruins or mountain farthest from the start city can be locked behind <code>trail_known</code>.</li></ul>
+<h3 id="terrain-chart">Terrain chart</h3>
+<p><code>terrain_chart.dart</code></p>
+<ul><li>One highway polyline runs west–city–east, with a small vertical offset.</li><li><strong>Farthest-point sampling</strong> (<code>_spread</code>) picks up to three rail stops: each new stop maximizes distance to the already chosen stops.</li><li>Land-use marks are shuffled, then placed near an anchor settlement (polar offset) or by rejection sampling on open land.</li></ul>
+<h3 id="road-and-rail-routing">Road and rail routing</h3>
+<p><code>road_router.dart</code></p>
+<ul><li><strong>Primary road subset</strong> (<code>_primaryRoadLinks</code>): keep about half the links. Prefer city links, then town/village links, then shorter links.</li><li><strong><code>routeOrtho45</code></strong>: connect two points with an axis-aligned run and a 45° finish.</li><li><strong><code>_routeOther</code></strong>: the opposite elbow (vertical first, or horizontal first).</li><li><strong><code>routePreferLand</code></strong>: sample both candidates and keep the one with fewer wet samples.</li><li><strong><code>_organicRoad</code></strong>: on spans of 70 or more, offset the midpoint along the segment normal. Bend size is limited by the culture road style (<code>grid</code> stays straight). A wet bend is flipped to the other side.</li><li><strong><code>_inland</code> / <code>_keepOnLand</code></strong>: nudge points out of water.</li><li><strong><code>roundedPolyline</code></strong>: cut each corner and replace it with a quadratic Bézier.</li><li><strong><code>segmentHit</code></strong>: parametric line-segment intersection. Hits near either endpoint are ignored.</li><li><strong>Water crossings</strong>: walk each span in 12 steps and record land/water changes.</li><li>Crossings closer than 18 units of the same kind are dropped.</li><li>A roundabout is placed at any settlement with road degree 3 or more, and at the city.</li></ul>
+<h3 id="rivers-and-lakes">Rivers and lakes</h3>
+<p><code>biome.dart</code></p>
+<p><strong><code>generateRivers</code></strong></p>
+<ul><li>Propose 28 random points and keep the highest elevation as the source.</li><li>Walk up to 36 steps on the 8-neighborhood (axis steps and 0.7 diagonals).</li><li>Shuffle directions with Fisher–Yates, add a small wander, and take the neighbor with the lowest elevation.</li><li>Stop when the walk cannot descend or inland distance falls below <code>0.12</code>.</li><li>Keep the path only if it has more than three points.</li></ul>
+<p><strong><code>generateLakes</code></strong>: up to 40 rejection samples. Keep inland, low-elevation, wet points.</p>
+<h3 id="biome-region-placement">Biome-region placement</h3>
+<p><code>terrain_regions.dart</code></p>
+<ul><li>Sample 80 inland candidates (or a land grid if none land).</li><li>For each theme region kind, score every candidate with <code>_regionSuitability</code> (weights on moisture, temperature, and elevation).</li><li>Subtract a penalty when the candidate is closer than <code>0.28</code> to an already chosen region, or closer than <code>0.24</code> to a settlement.</li><li>The highest score becomes the region center. Width, height, and angle get a small seeded jitter.</li><li><strong><code>_regionOutline</code></strong>: a 40-step polar loop whose radius is <code>0.82…0.98</code> of the ellipse.</li></ul>
+<h3 id="culture-plot-layouts">Culture plot layouts</h3>
+<p><code>town_layout.dart</code> <code>culturePlots</code></p>
+<p>Normalized plot positions for a town interior, chosen by <code>StreetPattern</code>:</p>
+<table><thead><tr><th>Pattern</th><th>Layout</th></tr></thead><tbody><tr><td>grid, suburban</td><td>Rows and columns, optional axis flip</td></tr><tr><td>radial</td><td>Points on rings around the center, random spin</td></tr><tr><td>axial</td><td>Alternating left/right along a spine</td></tr><tr><td>riverLinear</td><td>Points along a sine-wobbled line</td></tr><tr><td>circularCamp</td><td>Even points on one ellipse</td></tr><tr><td>terraced</td><td>Three-column rows with small jitter</td></tr><tr><td>medina, organic</td><td>Rejection sampling with a minimum gap of <code>0.12</code></td></tr></tbody></table>
+<h3 id="atlas-index">Atlas index</h3>
+<p><code>atlas_model.dart</code></p>
+<p><code>buildAtlasIndex</code> samples climate at each location and records biome, culture, and a child seed. <code>signature</code> concatenates those fields so a host can detect a changed world.</p>
+<h3 id="era-and-theme-restyle">Era and theme restyle</h3>
+<p><code>world_era.dart</code>, <code>map_theme.dart</code>, <code>world_theme.dart</code></p>
+<p>These are lookup tables and paint palettes. They change colors, vehicles, and labels. Generation algorithms stay the same.</p>
+<h2 id="usage">Usage</h2>
+<pre><code>import &#x27;package:triebwerk_world_map/triebwerk_world_map.dart&#x27;;
+
+final world = generateTerrainWorld(seed);
+final chart = generateTerrainChart(world);
+final biomes = generateBiomeCells(seed);
+final network = buildMapNetwork(world, size);</code></pre>
+<p>Pass the same seed to keep the map stable across sessions.</p>
+      <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
+    </main>
+  </div>
+</body>
+</html>

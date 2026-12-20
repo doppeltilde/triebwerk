@@ -18,6 +18,8 @@ The engine does not depend on the Gelesen app. Gelesen depends only on `triebwer
 
 Each module README lists the algorithms that module runs.
 
+The GitHub Pages site is built from [`docs/`](docs) and the module READMEs. After Pages is enabled for this repository, it is published at `https://doppeltilde.github.io/triebwerk/`.
+
 ## Import the whole engine
 
 ```yaml

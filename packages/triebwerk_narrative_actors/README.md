@@ -1,5 +1,7 @@
 # triebwerk_narrative_actors
 
+![triebwerk_narrative_actors](banner.png)
+
 Part of [Triebwerk](../../README.md). Walk navigation, NPC and pet actors, and the painted figures used on town and interior maps.
 
 Public entry points are exported from `lib/triebwerk_narrative_actors.dart`.

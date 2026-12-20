@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Develop · Triebwerk</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <a class="brand" href="index.html">Triebwerk</a>
+<div class="tag">Narrative game engine</div>
+<div class="section">Guide</div><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="example.html">Example</a></li>
+<li><a href="develop.html">Develop</a></li>
+</ul>
+<div class="section">Packages</div><ul>
+<li><a href="packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
+<li><a href="packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
+<li><a href="packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
+</ul>
+<div class="section">Reference</div><ul>
+<li><a href="api/index.html">API</a></li>
+</ul>
+    </nav>
+    <main>
+      <h1 id="develop">Develop</h1>
+<pre><code>cd triebwerk
+flutter pub get
+dart analyze</code></pre>
+<h2 id="package-tests">Package tests</h2>
+<p>Run each package on its own:</p>
+<pre><code>(cd packages/triebwerk_narrative_session &amp;&amp; dart test)
+(cd packages/triebwerk_narrative_actors &amp;&amp; flutter test)
+(cd packages/triebwerk_world_map &amp;&amp; flutter test)
+(cd packages/triebwerk_traffic_sim &amp;&amp; dart test)
+(cd example &amp;&amp; flutter test)</code></pre>
+<p>GitHub Actions runs each package as its own job on every push and pull request.</p>
+<h2 id="build-this-site">Build this site</h2>
+<pre><code>python3 tool/build_pages.py
+python3 -m http.server --directory docs 8080</code></pre>
+<p>Open <code>http://localhost:8080</code>.</p>
+<p>To include API docs locally:</p>
+<pre><code>python3 tool/build_pages.py --api</code></pre>
+<h2 id="github-pages">GitHub Pages</h2>
+<p>The <code>Docs</code> workflow builds the guide and dartdoc, then deploys to GitHub Pages.</p>
+<p>In the repository settings, set Pages source to <strong>GitHub Actions</strong>. After the workflow runs on <code>master</code>, the site is at:</p>
+<p><code>https://doppeltilde.github.io/triebwerk/</code></p>
+      <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
+    </main>
+  </div>
+</body>
+</html>

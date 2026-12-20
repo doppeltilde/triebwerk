@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>triebwerk_narrative_session · Triebwerk</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <a class="brand" href="../index.html">Triebwerk</a>
+<div class="tag">Narrative game engine</div>
+<div class="section">Guide</div><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../example.html">Example</a></li>
+<li><a href="../develop.html">Develop</a></li>
+</ul>
+<div class="section">Packages</div><ul>
+<li><a href="../packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
+<li><a href="../packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="../packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
+<li><a href="../packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
+</ul>
+<div class="section">Reference</div><ul>
+<li><a href="../api/index.html">API</a></li>
+</ul>
+    </nav>
+    <main>
+      <h1 id="triebwerk-narrative-session">triebwerk_narrative_session</h1>
+<p><img src="../assets/packages/triebwerk_narrative_session.png" alt="triebwerk_narrative_session"></p>
+<p>Part of <a href="../index.html">Triebwerk</a>. World graph, clock, inventory, quests, dialogue, and save/restore. UI stays in the host app; this package owns the rules.</p>
+<p>Public entry points are exported from <code>lib/triebwerk_narrative_session.dart</code>. The package is plain Dart.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul><li>Stores places as a tree (<code>parentId</code>) plus travel links (<code>links</code>).</li><li>Moves the player with <code>travel</code>, <code>enter</code>, <code>back</code>, and <code>journeyTo</code>.</li><li>Advances time with <code>waitFor</code>, <code>letTimePass</code>, action costs, and sleep.</li><li>Places NPCs from shifts, and opens or closes places from hours.</li><li>Runs dialogue replies and quest stages.</li><li>Serializes a <code>GameSession</code> with <code>encode</code> / <code>restore</code>.</li></ul>
+<h2 id="algorithms">Algorithms</h2>
+<h3 id="place-tree-regionof-and-inside">Place tree: <code>regionOf</code> and <code>inside</code></h3>
+<p><code>defs.dart</code> <code>WorldCatalog</code></p>
+<ul><li>Each <code>PlaceDef</code> has an optional <code>parentId</code>.</li><li><strong><code>regionOf</code></strong> walks parents until the parent is missing or <code>&#x27;world&#x27;</code>. The last id is the region used by maps and journeys. A cycle stops the walk and returns the original id.</li><li><strong><code>inside(fromId, rootId)</code></strong> walks parents from <code>fromId</code> and returns true if <code>rootId</code> appears. A cycle returns false.</li></ul>
+<p>Travel follows <code>links</code>. <code>enter</code> can step into a child without a drawn link, still subject to gates.</p>
+<h3 id="catalog-integrity">Catalog integrity</h3>
+<p><code>defs.dart</code> <code>WorldCatalog.problems</code></p>
+<p>The catalog reports:</p>
+<ul><li>A parent id that does not exist.</li><li>A child that has no link back to its parent.</li><li>A link target that does not exist.</li><li>An object id on a place that is missing or belongs to another place.</li><li>An NPC shift whose place is missing.</li><li>A dialogue reply whose <code>next</code> line is missing.</li></ul>
+<p>The host is expected to call <code>problems()</code> before play.</p>
+<h3 id="clock-seasons-and-light">Clock, seasons, and light</h3>
+<p><code>session.dart</code> <code>GameClock</code></p>
+<ul><li>Time is <code>day</code> plus <code>minute</code> in <code>0…1439</code>.</li><li>Weekday is <code>day % 7 + 1</code> (Monday = 1).</li><li>A month is 28 days: <code>month = (day ~/ 28) % 12</code>.</li><li><strong>Season</strong>: December–February winter, March–May spring, June–August summer, otherwise autumn.</li><li><strong>Phase</strong>: night before 06:00 and from 18:00, morning until 08:00, day until 17:00, then dusk.</li><li><strong>Light</strong> (map tint): night, dawn, morning, noon, afternoon, golden hour, with the same 06:00 / 18:00 night bounds.</li><li><code>advance</code> adds minutes and rolls the day. <code>sleepToMorning</code> jumps to 07:00, or to the next day if it is already 07:00 or later.</li></ul>
+<h3 id="weather">Weather</h3>
+<p><code>session.dart</code> <code>weather</code></p>
+<p>A five-entry table (<code>Clear</code>, <code>Cloud</code>, <code>Rain</code>, <code>Wind</code>, <code>Fog</code>) is indexed by <code>(day + salt) % 5</code>. Salt depends on place kind: beach 0, swamp 2, desert 4, otherwise 1.</p>
+<h3 id="opening-hours-and-shifts">Opening hours and shifts</h3>
+<p><code>defs.dart</code></p>
+<ul><li><strong><code>Hours.isOpen</code></strong>: weekend gate, then a half-open interval <code>[open, close)</code>. If <code>close &lt;= open</code>, the interval wraps past midnight (<code>minute &gt;= open || minute &lt; close</code>).</li><li><strong><code>Shift.covers</code></strong>: same wrap rule, plus an optional weekday set.</li></ul>
+<p><code>GameSession.where</code> walks an NPC’s shifts in order and takes the first covering shift. If none cover, the NPC is at <code>away</code>.</p>
+<h3 id="travel-gates">Travel gates</h3>
+<p><code>session.dart</code> <code>_blocked</code></p>
+<p>A destination is closed when:</p>
+<ol><li>It needs an item or an NPC, the player is not already inside it, and neither the item nor the NPC is present.</li><li>Walking parents from the destination, the first place that has <code>hours</code> is closed, the player is not already inside that place, and the player lacks <code>bypassItem</code>.</li></ol>
+<p><code>travel</code> also requires a link from the current place. <code>enter</code> skips the link check and always costs 5 minutes. <code>back</code> pops history and calls <code>travel</code>.</p>
+<h3 id="journeys">Journeys</h3>
+<p><code>session.dart</code> <code>journeyTo</code></p>
+<p>World-map travel sets <code>placeId</code> to the region (or to that region’s station when <code>how == &#x27;train&#x27;</code>), advances the clock by the minutes the caller computed, and fires time-crossing events. Path length is supplied by the host; this package does not search the road graph.</p>
+<h3 id="time-crossing-events">Time-crossing events</h3>
+<p><code>session.dart</code> <code>_crossed</code></p>
+<p>When the clock moves from <code>before</code> to <code>after</code>, every event with <code>atMinute</code> is tested on each day in that span. The event fires if <code>dayStart + atMinute</code> is in <code>(before, after]</code>. Daily and once events record a fired key so they do not repeat.</p>
+<p>Place-entry events fire from <code>_entered</code>.</p>
+<h3 id="inventory-objects-and-quests">Inventory, objects, and quests</h3>
+<p><code>session.dart</code></p>
+<ul><li><code>_gain</code> adds to a count and removes the item at zero or below.</li><li>Using an object can give an item (only if the player does not already hold it), set a quest stage, mark a once-only object done, or sleep.</li><li><code>needStage</code> must match the current quest stage exactly.</li><li>Dialogue replies are filtered by item, missing item, money, clock window, and quest stage.</li><li>Reply effects can change items, stages, relations, flags, or time.</li></ul>
+<h3 id="dialogue-opening">Dialogue opening</h3>
+<p><code>_opening</code> picks a line id from the NPC role and the <code>dog</code> quest stage. Other roles use a fixed greeting.</p>
+<h3 id="save-and-restore">Save and restore</h3>
+<p><code>session.dart</code></p>
+<ul><li><strong><code>encode</code></strong>: JSON with version <code>1</code>, place, map positions, clock, items, flags, stages, relations, done/fired/seen, history, car flag, and the last 20 log lines.</li><li><strong><code>restore</code></strong>: reject unreadable JSON, a version other than 1, or a place the catalog does not have. History ids that no longer exist are dropped. Map positions are clamped to <code>0…1</code>.</li><li><strong>Legacy home rooms</strong>: old ids of the form <code>….home.living</code> (and kitchen, bath, bedroom) are rewritten to the current floor-room ids when those places exist.</li></ul>
+<h2 id="usage">Usage</h2>
+<pre><code>import &#x27;package:triebwerk_narrative_session/triebwerk_narrative_session.dart&#x27;;
+
+final session = GameSession(catalog: catalog, placeId: startId);
+session.travel(&#x27;town-square&#x27;);
+session.waitFor(30);
+final raw = session.encode();
+session.restore(raw);</code></pre>
+      <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
+    </main>
+  </div>
+</body>
+</html>

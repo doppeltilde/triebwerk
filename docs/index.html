@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triebwerk · Triebwerk</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <a class="brand" href="index.html">Triebwerk</a>
+<div class="tag">Narrative game engine</div>
+<div class="section">Guide</div><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="example.html">Example</a></li>
+<li><a href="develop.html">Develop</a></li>
+</ul>
+<div class="section">Packages</div><ul>
+<li><a href="packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
+<li><a href="packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
+<li><a href="packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
+</ul>
+<div class="section">Reference</div><ul>
+<li><a href="api/index.html">API</a></li>
+</ul>
+    </nav>
+    <main>
+      <h1 id="triebwerk">Triebwerk</h1>
+<p>Triebwerk is a modular narrative game engine. A host can depend on the whole engine, or on one module.</p>
+<p>The engine does not depend on a host app. Hosts import <code>triebwerk</code> or a single <code>triebwerk_*</code> package.</p>
+<h2 id="packages">Packages</h2>
+<p><img src="assets/packages/triebwerk_narrative_session.png" alt="triebwerk_narrative_session"></p>
+<p><img src="assets/packages/triebwerk_narrative_actors.png" alt="triebwerk_narrative_actors"></p>
+<p><img src="assets/packages/triebwerk_world_map.png" alt="triebwerk_world_map"></p>
+<p><img src="assets/packages/triebwerk_traffic_sim.png" alt="triebwerk_traffic_sim"></p>
+<table><thead><tr><th>Package</th><th>Role</th></tr></thead><tbody><tr><td><a href="getting-started.html"><code>triebwerk</code></a></td><td>Umbrella library. Re-exports every module.</td></tr><tr><td><a href="packages/triebwerk_narrative_session.html"><code>triebwerk_narrative_session</code></a></td><td>World graph, clock, inventory, quests, dialogue, save/restore</td></tr><tr><td><a href="packages/triebwerk_narrative_actors.html"><code>triebwerk_narrative_actors</code></a></td><td>Walk navigation, NPCs, pets, character and interior painting</td></tr><tr><td><a href="packages/triebwerk_world_map.html"><code>triebwerk_world_map</code></a></td><td>Seeded world generation, terrain charts, world-map painting</td></tr><tr><td><a href="packages/triebwerk_traffic_sim.html"><code>triebwerk_traffic_sim</code></a></td><td>Top-down traffic simulation with a renderer interface</td></tr></tbody></table>
+<p><code>triebwerk_narrative_session</code> and <code>triebwerk_traffic_sim</code> are plain Dart. <code>triebwerk_narrative_actors</code>, <code>triebwerk_world_map</code>, and the umbrella package use Flutter.</p>
+<p>Each module page lists the algorithms that module runs.</p>
+<h2 id="start-here">Start here</h2>
+<ul><li><a href="getting-started.html">Getting started</a> — depend on the umbrella package or one module.</li><li><a href="example.html">Example playground</a> — run the Flutter demo.</li><li><a href="develop.html">Develop</a> — analyze, test, and publish this site.</li><li><a href="api/index.html">API reference</a> — generated dartdoc for every package.</li></ul>
+<h2 id="license">License</h2>
+<p>Triebwerk is released under the BSD 3-Clause License.</p>
+      <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
+    </main>
+  </div>
+</body>
+</html>

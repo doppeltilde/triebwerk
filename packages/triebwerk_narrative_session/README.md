@@ -1,5 +1,7 @@
 # triebwerk_narrative_session
 
+![triebwerk_narrative_session](banner.png)
+
 Part of [Triebwerk](../../README.md). World graph, clock, inventory, quests, dialogue, and save/restore. UI stays in the host app; this package owns the rules.
 
 Public entry points are exported from `lib/triebwerk_narrative_session.dart`. The package is plain Dart.

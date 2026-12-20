@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Example playground · Triebwerk</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <a class="brand" href="index.html">Triebwerk</a>
+<div class="tag">Narrative game engine</div>
+<div class="section">Guide</div><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="example.html">Example</a></li>
+<li><a href="develop.html">Develop</a></li>
+</ul>
+<div class="section">Packages</div><ul>
+<li><a href="packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
+<li><a href="packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
+<li><a href="packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
+</ul>
+<div class="section">Reference</div><ul>
+<li><a href="api/index.html">API</a></li>
+</ul>
+    </nav>
+    <main>
+      <h1 id="example-playground">Example playground</h1>
+<p><a href="https://github.com/doppeltilde/triebwerk/tree/master/example"><code>example/</code></a> is a Flutter playground. Open a module card to seed a world, run a session, walk a room, or watch traffic.</p>
+<h2 id="run">Run</h2>
+<pre><code>cd triebwerk
+flutter pub get
+cd example
+flutter run</code></pre>
+<p>Pick a desktop device if you want a large map:</p>
+<pre><code>flutter run -d macos</code></pre>
+<h2 id="what-to-try">What to try</h2>
+<ul><li><strong>World map.</strong> Change the seed, rebuild, switch era, drag the clock, and tap a pin.</li><li><strong>Narrative session.</strong> Travel, wait, talk to Mara, buy the hall key, use the bed, then save and restore.</li><li><strong>Walk and actors.</strong> Tap the floor. The walker paths around the walls.</li><li><strong>Traffic.</strong> Pause the sample map, toggle lights, and watch cars reserve junctions.</li></ul>
+<p>The example imports the umbrella library:</p>
+<pre><code>import &#x27;package:triebwerk/triebwerk.dart&#x27;;</code></pre>
+      <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
+    </main>
+  </div>
+</body>
+</html>

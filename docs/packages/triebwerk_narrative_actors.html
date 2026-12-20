@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>triebwerk_narrative_actors · Triebwerk</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <a class="brand" href="../index.html">Triebwerk</a>
+<div class="tag">Narrative game engine</div>
+<div class="section">Guide</div><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../example.html">Example</a></li>
+<li><a href="../develop.html">Develop</a></li>
+</ul>
+<div class="section">Packages</div><ul>
+<li><a href="../packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
+<li><a href="../packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="../packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
+<li><a href="../packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
+</ul>
+<div class="section">Reference</div><ul>
+<li><a href="../api/index.html">API</a></li>
+</ul>
+    </nav>
+    <main>
+      <h1 id="triebwerk-narrative-actors">triebwerk_narrative_actors</h1>
+<p><img src="../assets/packages/triebwerk_narrative_actors.png" alt="triebwerk_narrative_actors"></p>
+<p>Part of <a href="../index.html">Triebwerk</a>. Walk navigation, NPC and pet actors, and the painted figures used on town and interior maps.</p>
+<p>Public entry points are exported from <code>lib/triebwerk_narrative_actors.dart</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul><li>Bakes a walk grid from <code>walkable</code> / <code>canStep</code> callbacks (<code>WalkNav</code>).</li><li>Paths the player and NPCs around buildings and props.</li><li>Follows a path at constant speed (<code>WalkTrip</code>).</li><li>Holds runtime NPC and pet state (<code>NpcActorData</code>, <code>PetActorData</code>).</li><li>Paints characters, pets, and interior props.</li></ul>
+<h2 id="algorithms">Algorithms</h2>
+<h3 id="walk-grid-bake">Walk grid bake</h3>
+<p><code>walk_nav.dart</code></p>
+<ul><li>Cell size defaults to 16. Columns and rows are <code>ceil(size / cell)</code>.</li><li><strong><code>_sampleCell</code></strong>: try the cell center. If that point is blocked, try eight inset samples at <code>cell * 0.32</code>. The first walkable sample opens the cell.</li><li>Links are 8-connected bit masks. A diagonal link is kept only when both adjacent orthogonal cells are open and <code>_clearLine</code> succeeds between the samples.</li><li><strong><code>warmUp</code></strong> bakes in slices of about 4 ms and yields with <code>Future.delayed(Duration.zero)</code> so the UI isolate can run. If <code>invalidate</code> runs during a bake, the stale grid is discarded and the bake restarts.</li><li>If <code>findPath</code> runs before the grid is ready, the bake runs synchronously.</li><li><strong><code>invalidateRegion</code></strong>: fewer than 64 overlapping cells are rewritten in place, including neighbor links. Larger regions drop the grid and start <code>warmUp</code>.</li></ul>
+<h3 id="nearest-walkable-snap">Nearest walkable snap</h3>
+<p><code>walk_nav.dart</code> <code>_nearestWalkable</code></p>
+<p>If the start or goal is blocked, a breadth-first search on the 8-connected grid finds the open cell with the smallest squared distance. The search stops expanding past the Chebyshev ring of the best hit so far.</p>
+<h3 id="straight-line-shortcut">Straight-line shortcut</h3>
+<p>Before A*, <code>findPath</code> returns a one-point path when start and goal are within <code>arriveRadius</code>, or when <code>_clearLine</code> is true.</p>
+<p><strong><code>_clearLine</code></strong> samples the segment every <code>cell * 0.45</code> and requires <code>walkable</code> at each sample, plus <code>canStep</code> between consecutive samples.</p>
+<h3 id="a-pathfinding">A* pathfinding</h3>
+<p><code>walk_nav.dart</code> <code>_search</code></p>
+<ul><li>Graph: baked 8-connected links.</li><li>Step cost: <code>1</code> orthogonal, <code>√2</code> diagonal.</li><li><strong>Octile heuristic</strong>: <code>max(dx, dy) + (√2 - 1) * min(dx, dy)</code>, multiplied by <code>1.001</code> so ties break toward the goal.</li><li>Open set: binary min-heap with decrease-key (<code>pushOrDecrease</code>).</li><li>Buffers use a stamp so a new search does not clear the arrays.</li><li>Expansion cap: <code>max(1, columns * rows ~/ 3)</code>. If the cap is hit, the search rebuilds the path to the closest reached cell.</li></ul>
+<h3 id="supercover-line-of-sight">Supercover line of sight</h3>
+<p><code>walk_nav.dart</code> <code>_lineOfSight</code></p>
+<p>Smoothing uses a grid walk, not only the sampled <code>_clearLine</code>:</p>
+<ul><li>Step through every cell the segment enters (Amanatides-style <code>tMax</code> / <code>tDelta</code>).</li><li>A corner crossing is a diagonal step and also requires both orthogonal neighbors to be open.</li><li>Every step must be a baked link.</li><li>The walk is capped at <code>columns + rows + 2</code> steps.</li></ul>
+<h3 id="string-pull-smoothing">String-pull smoothing</h3>
+<p><code>walk_nav.dart</code> <code>_smooth</code></p>
+<ul><li>Greedy: from the current point, take the farthest later waypoint that still has grid line of sight.</li><li>If that chord fails <code>_clearLine</code> (a grid chord can clip a wall corner), a binary search retreats to the farthest raw waypoint whose exact segment is clear.</li><li>If the goal is open and the last smoothed point can see it, the goal is appended.</li></ul>
+<h3 id="path-following">Path following</h3>
+<p><code>walk_nav.dart</code> <code>WalkTrip</code></p>
+<ul><li>Waypoints are consumed in order at <code>speed * dt</code>.</li><li>Facing is <code>atan2</code> of the remaining delta.</li><li>Arrival uses <code>arriveRadius</code> (default 6).</li><li>If <code>canStep</code> rejects the next point, <strong>axis slide</strong> tries the horizontal component, then the vertical. If both fail, the trip stops.</li><li><code>scale</code> remaps position and remaining waypoints when the map size changes.</li></ul>
+<h3 id="npc-and-pet-motion">NPC and pet motion</h3>
+<p><code>npc_actor.dart</code>, <code>pet_actor.dart</code></p>
+<ul><li>Each actor stores a route of offsets, a route index, and a wait timer.</li><li>Ambient NPC lines are picked by <code>id.hashCode.abs() % lines.length</code>.</li></ul>
+<p>These are waypoint state on top of the host’s movement loop. Planning stays in <code>WalkNav</code>.</p>
+<h3 id="character-pet-and-prop-paint">Character, pet, and prop paint</h3>
+<p><code>player.dart</code>, <code>pet_actor.dart</code>, <code>interior_props.dart</code></p>
+<p>Paint routines draw figures, clothing, pets, and furniture. Walk bob is <code>sin(elapsed * rate).abs()</code>. Furniture layout is keyed by room slug and era style. There is no simulation algorithm in the painters.</p>
+<h2 id="usage">Usage</h2>
+<pre><code>import &#x27;package:triebwerk_narrative_actors/triebwerk_narrative_actors.dart&#x27;;
+
+final nav = WalkNav(
+  size: mapSize,
+  walkable: (point) =&gt; !blocked(point),
+);
+await nav.warmUp();
+final path = nav.findPath(from, to);</code></pre>
+<p>For large maps, await <code>warmUp</code> after load and after <code>invalidate</code>.</p>
+      <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
+    </main>
+  </div>
+</body>
+</html>
