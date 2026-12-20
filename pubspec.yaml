@@ -7,23 +7,23 @@ environment:
   sdk: ">=3.12.0 <4.0.0"
 
 workspace:
-  - packages/narrative_session
-  - packages/narrative_actors
-  - packages/world_map
-  - packages/traffic_sim
+  - packages/triebwerk_narrative_session
+  - packages/triebwerk_narrative_actors
+  - packages/triebwerk_world_map
+  - packages/triebwerk_traffic_sim
   - example
 
 dependencies:
   flutter:
     sdk: flutter
-  narrative_session:
-    path: packages/narrative_session
-  narrative_actors:
-    path: packages/narrative_actors
-  world_map:
-    path: packages/world_map
-  traffic_sim:
-    path: packages/traffic_sim
+  triebwerk_narrative_session:
+    path: packages/triebwerk_narrative_session
+  triebwerk_narrative_actors:
+    path: packages/triebwerk_narrative_actors
+  triebwerk_world_map:
+    path: packages/triebwerk_world_map
+  triebwerk_traffic_sim:
+    path: packages/triebwerk_traffic_sim
 
 dev_dependencies:
   flutter_test:

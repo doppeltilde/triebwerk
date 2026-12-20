@@ -43,33 +43,34 @@ class PlaygroundHome extends StatelessWidget {
           const SizedBox(height: 8),
           const Text(
             'This app imports package:triebwerk/triebwerk.dart. '
-            'A host can instead depend on narrative_session, narrative_actors, '
-            'world_map, or traffic_sim and import only that module.',
+            'A host can instead depend on triebwerk_narrative_session, '
+            'triebwerk_narrative_actors, triebwerk_world_map, or '
+            'triebwerk_traffic_sim and import only that module.',
           ),
           const SizedBox(height: 20),
           _ModuleCard(
             title: 'World map',
-            module: 'world_map',
+            module: 'triebwerk_world_map',
             detail:
                 'Seed a continent, switch era, tap a location, and watch the clock.',
             onOpen: () => _open(context, const WorldScreen()),
           ),
           _ModuleCard(
             title: 'Narrative session',
-            module: 'narrative_session',
+            module: 'triebwerk_narrative_session',
             detail:
                 'Travel, wait, talk, buy a key, and save or restore a session.',
             onOpen: () => _open(context, const SessionScreen()),
           ),
           _ModuleCard(
             title: 'Walk and actors',
-            module: 'narrative_actors',
+            module: 'triebwerk_narrative_actors',
             detail: 'Tap a room with walls. The walker paths around obstacles.',
             onOpen: () => _open(context, const WalkScreen()),
           ),
           _ModuleCard(
             title: 'Traffic',
-            module: 'traffic_sim',
+            module: 'triebwerk_traffic_sim',
             detail:
                 'Run the sample road graph, toggle lights, and pause the sim.',
             onOpen: () => _open(context, const TrafficScreen()),

@@ -24,8 +24,8 @@ jobs:
       - name: Analyze
         run: dart analyze
 
-  narrative_session:
-    name: narrative_session
+  triebwerk_narrative_session:
+    name: triebwerk_narrative_session
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -41,11 +41,11 @@ jobs:
         run: flutter pub get
 
       - name: Test
-        working-directory: packages/narrative_session
+        working-directory: packages/triebwerk_narrative_session
         run: dart test
 
-  narrative_actors:
-    name: narrative_actors
+  triebwerk_narrative_actors:
+    name: triebwerk_narrative_actors
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -61,11 +61,11 @@ jobs:
         run: flutter pub get
 
       - name: Test
-        working-directory: packages/narrative_actors
+        working-directory: packages/triebwerk_narrative_actors
         run: flutter test
 
-  world_map:
-    name: world_map
+  triebwerk_world_map:
+    name: triebwerk_world_map
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -81,11 +81,11 @@ jobs:
         run: flutter pub get
 
       - name: Test
-        working-directory: packages/world_map
+        working-directory: packages/triebwerk_world_map
         run: flutter test
 
-  traffic_sim:
-    name: traffic_sim
+  triebwerk_traffic_sim:
+    name: triebwerk_traffic_sim
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -101,7 +101,7 @@ jobs:
         run: flutter pub get
 
       - name: Test
-        working-directory: packages/traffic_sim
+        working-directory: packages/triebwerk_traffic_sim
         run: dart test
 
   example:

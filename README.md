@@ -9,12 +9,12 @@ The engine does not depend on the Gelesen app. Gelesen depends only on `triebwer
 | Package | Role |
 | --- | --- |
 | [`triebwerk`](.) | Umbrella library. Re-exports every module. |
-| [`narrative_session`](packages/narrative_session) | World graph, clock, inventory, quests, dialogue, save/restore |
-| [`narrative_actors`](packages/narrative_actors) | Walk navigation, NPCs, pets, character and interior painting |
-| [`world_map`](packages/world_map) | Seeded world generation, terrain charts, world-map painting |
-| [`traffic_sim`](packages/traffic_sim) | Top-down traffic simulation with a renderer interface |
+| [`triebwerk_narrative_session`](packages/triebwerk_narrative_session) | World graph, clock, inventory, quests, dialogue, save/restore |
+| [`triebwerk_narrative_actors`](packages/triebwerk_narrative_actors) | Walk navigation, NPCs, pets, character and interior painting |
+| [`triebwerk_world_map`](packages/triebwerk_world_map) | Seeded world generation, terrain charts, world-map painting |
+| [`triebwerk_traffic_sim`](packages/triebwerk_traffic_sim) | Top-down traffic simulation with a renderer interface |
 
-`narrative_session` and `traffic_sim` are plain Dart. `narrative_actors`, `world_map`, and the umbrella package use Flutter.
+`triebwerk_narrative_session` and `triebwerk_traffic_sim` are plain Dart. `triebwerk_narrative_actors`, `triebwerk_world_map`, and the umbrella package use Flutter.
 
 Each module README lists the algorithms that module runs.
 
@@ -38,23 +38,23 @@ Depend on the module package and import it directly:
 
 ```yaml
 dependencies:
-  world_map:
-    path: ../triebwerk/packages/world_map
+  triebwerk_world_map:
+    path: ../triebwerk/packages/triebwerk_world_map
 ```
 
 ```dart
-import 'package:world_map/world_map.dart';
+import 'package:triebwerk_world_map/triebwerk_world_map.dart';
 ```
 
-The same pattern works for `narrative_session`, `narrative_actors`, and `traffic_sim`.
+The same pattern works for `triebwerk_narrative_session`, `triebwerk_narrative_actors`, and `triebwerk_traffic_sim`.
 
 The umbrella package also offers thin module libraries if a host already depends on `triebwerk` but wants a narrower import:
 
 ```dart
-import 'package:triebwerk/world_map.dart';
-import 'package:triebwerk/narrative_session.dart';
-import 'package:triebwerk/narrative_actors.dart';
-import 'package:triebwerk/traffic_sim.dart';
+import 'package:triebwerk/triebwerk_world_map.dart';
+import 'package:triebwerk/triebwerk_narrative_session.dart';
+import 'package:triebwerk/triebwerk_narrative_actors.dart';
+import 'package:triebwerk/triebwerk_traffic_sim.dart';
 ```
 
 ## Example
@@ -77,10 +77,10 @@ dart analyze
 Package tests:
 
 ```bash
-(cd packages/narrative_session && dart test)
-(cd packages/narrative_actors && flutter test)
-(cd packages/world_map && flutter test)
-(cd packages/traffic_sim && dart test)
+(cd packages/triebwerk_narrative_session && dart test)
+(cd packages/triebwerk_narrative_actors && flutter test)
+(cd packages/triebwerk_world_map && flutter test)
+(cd packages/triebwerk_traffic_sim && dart test)
 (cd example && flutter test)
 ```
 
