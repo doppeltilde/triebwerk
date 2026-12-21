@@ -64,7 +64,7 @@ void paintTerrainScene(
   );
   _paintBiomes(canvas, size, field, theme, season, era);
   paintTerrainRegions(canvas, size, regions, theme);
-  _paintWater(canvas, size, coast, theme, world, field, seconds);
+  _paintWater(canvas, size, coast, theme, world, field);
   _paintFeatures(canvas, size, field, network, world, seed, theme, coast);
   _paintRoads(canvas, network, theme, era);
   _paintHighways(canvas, network, theme, seed, era);
@@ -142,19 +142,12 @@ void _paintWater(
   MapTheme theme,
   MapWorld world,
   TerrainField field,
-  double seconds,
 ) {
   paintAquatic(
     canvas,
     size,
     generateWaterBodies(world.terrainSeed ?? 0),
-    seconds: seconds,
-    colors: AquaticColors(
-      water: theme.water,
-      shore: theme.shore,
-      foam: theme.shore.withValues(alpha: 0.7),
-      ripple: theme.water.withValues(alpha: 0.45),
-    ),
+    colors: AquaticColors(water: theme.water, shore: theme.shore),
   );
 
   final name = world.title.replaceFirst('The ', '');

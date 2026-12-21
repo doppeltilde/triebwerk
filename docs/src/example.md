@@ -24,7 +24,7 @@ flutter run -d macos
 - **Walk and actors.** Tap the floor. The walker paths around the walls.
 - **NPC sheet.** Open the lineup and inspect the clothed character sheet.
 - **Flora.** Open the L-system plant lineup.
-- **Aquatic.** Watch the generated ocean, lakes, rivers, foam, and currents.
+- **Aquatic.** See the generated ocean, lakes, and rivers.
 - **Traffic.** Pause the sample map, toggle lights, and watch cars reserve junctions.
 
 The example imports the umbrella library:

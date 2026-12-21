@@ -116,7 +116,7 @@ class _AquaticBannerPainter extends CustomPainter {
       Offset.zero & size,
       Paint()..color = const Color(0xFFD7C49A),
     );
-    paintAquatic(canvas, size, generateWaterBodies(19), seconds: 1.4);
+    paintAquatic(canvas, size, generateWaterBodies(19));
   }
 
   @override

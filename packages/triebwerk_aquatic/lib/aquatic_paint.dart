@@ -3,39 +3,27 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 
 import 'water_body.dart';
-import 'water_sim.dart';
 import 'water_surface.dart';
 
 class AquaticColors {
-  const AquaticColors({
-    required this.water,
-    required this.shore,
-    required this.foam,
-    required this.ripple,
-  });
+  const AquaticColors({required this.water, required this.shore});
 
   final Color water;
   final Color shore;
-  final Color foam;
-  final Color ripple;
 
   static const sea = AquaticColors(
     water: Color(0xFF7EA8B0),
     shore: Color(0xFFE7D3A4),
-    foam: Color(0xCCF7F1E4),
-    ripple: Color(0x66F7F1E4),
   );
 }
 
-/// Paint oceans, lakes, rivers, surface marks, and current ticks.
+/// Paint the static ocean, lakes, ponds, rivers, and shore.
 void paintAquatic(
   Canvas canvas,
   Size size,
   WaterBodies bodies, {
-  double seconds = 0,
   AquaticColors colors = AquaticColors.sea,
 }) {
-  final surface = generateWaterSurface(bodies, seconds: seconds);
   final sea = oceanPath(bodies, size);
   canvas.drawPath(
     sea,
@@ -78,53 +66,6 @@ void paintAquatic(
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..color = colors.water,
-    );
-  }
-
-  final foam = Paint()
-    ..color = colors.foam
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 1.4
-    ..strokeCap = StrokeCap.round;
-  for (var i = 0; i + 1 < surface.foam.length; i += 2) {
-    canvas.drawLine(
-      Offset(surface.foam[i].dx * size.width, surface.foam[i].dy * size.height),
-      Offset(
-        surface.foam[i + 1].dx * size.width,
-        surface.foam[i + 1].dy * size.height,
-      ),
-      foam,
-    );
-  }
-
-  final ripple = Paint()
-    ..color = colors.ripple
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 1;
-  for (var i = 0; i + 1 < surface.ripples.length; i += 2) {
-    canvas.drawLine(
-      Offset(
-        surface.ripples[i].dx * size.width,
-        surface.ripples[i].dy * size.height,
-      ),
-      Offset(
-        surface.ripples[i + 1].dx * size.width,
-        surface.ripples[i + 1].dy * size.height,
-      ),
-      ripple,
-    );
-  }
-
-  final current = Paint()
-    ..color = colors.ripple
-    ..strokeWidth = 1.2
-    ..strokeCap = StrokeCap.round;
-  final marks = currentMarks(bodies, seconds: seconds);
-  for (var i = 0; i + 1 < marks.length; i += 2) {
-    canvas.drawLine(
-      Offset(marks[i].dx * size.width, marks[i].dy * size.height),
-      Offset(marks[i + 1].dx * size.width, marks[i + 1].dy * size.height),
-      current,
     );
   }
 }

@@ -11,8 +11,8 @@ Public entry points are exported from `lib/triebwerk_aquatic.dart`.
 The package is three systems:
 
 1. **Water body generator** builds oceans, lakes, rivers, and ponds.
-2. **Water surface generator** builds the shoreline, waves, foam, and ripples.
-3. **Water simulation** steps flow, currents, and land collisions.
+2. **Water surface generator** builds the shoreline.
+3. **Water simulation** steps flow, currents, and land collisions. It is not painted.
 
 ## Algorithms
 
@@ -31,7 +31,7 @@ The package is three systems:
 
 `water_surface.dart`
 
-The shoreline is the land/ocean edge of the mask. Domain warping nudges those points. Waves are a sine lift along that edge. Foam is the even samples of the same edge. Ripples are rings around lakes and ponds.
+The shoreline is the land/ocean edge of the mask. Domain warping nudges those points. The painter draws the still water and the shore.
 
 ### Water simulation
 
@@ -45,5 +45,5 @@ A coarse grid stores depth and a horizontal velocity. Each step applies a shallo
 import 'package:triebwerk_aquatic/triebwerk_aquatic.dart';
 
 final bodies = generateWaterBodies(seed);
-paintAquatic(canvas, size, bodies, seconds: 1.2);
+paintAquatic(canvas, size, bodies);
 ```

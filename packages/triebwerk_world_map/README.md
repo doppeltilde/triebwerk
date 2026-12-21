@@ -128,7 +128,7 @@ Names come from `generateCultureName`: pick a start and an end from the cultureâ
 
 `biome.dart`
 
-`generateRivers` and `generateLakes` return the channels and lake centers built by `triebwerk_aquatic`. The world map paints the full water field, including ponds, shore foam, and currents.
+`generateRivers` and `generateLakes` return the channels and lake centers built by `triebwerk_aquatic`. The world map paints the still water field, including ponds and the shore.
 
 ### Biome-region placement
 

@@ -45,16 +45,10 @@ void main() {
 
   test('surface and paint cover the map', () async {
     final bodies = generateWaterBodies(3);
-    final surface = generateWaterSurface(bodies, seconds: 1.2);
+    final surface = generateWaterSurface(bodies);
     expect(surface.shoreline, isNotEmpty);
-    expect(surface.waves, isNotEmpty);
     final recorder = ui.PictureRecorder();
-    paintAquatic(
-      ui.Canvas(recorder),
-      const ui.Size(320, 200),
-      bodies,
-      seconds: 1.2,
-    );
+    paintAquatic(ui.Canvas(recorder), const ui.Size(320, 200), bodies);
     final picture = recorder.endRecording();
     final image = await picture.toImage(320, 200);
     picture.dispose();

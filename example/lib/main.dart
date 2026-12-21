@@ -87,7 +87,7 @@ class PlaygroundHome extends StatelessWidget {
           _ModuleCard(
             title: 'Aquatic',
             module: 'triebwerk_aquatic',
-            detail: 'Watch oceans, lakes, rivers, foam, and currents.',
+            detail: 'See the generated ocean, lakes, and rivers.',
             onOpen: () => _open(context, const AquaticScreen()),
           ),
           _ModuleCard(

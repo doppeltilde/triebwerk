@@ -2,7 +2,7 @@
 ///
 /// Three systems share one seed:
 /// - water bodies: oceans, lakes, rivers, and ponds
-/// - water surface: shorelines, waves, foam, and ripples
+/// - water surface: the shoreline
 /// - water simulation: shallow-water flow, currents, and land collisions
 library;
 

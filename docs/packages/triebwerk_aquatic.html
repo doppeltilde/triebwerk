@@ -37,14 +37,14 @@
 <p>Public entry points are exported from <code>lib/triebwerk_aquatic.dart</code>.</p>
 <h2 id="what-it-does">What it does</h2>
 <p>The package is three systems:</p>
-<ol><li><strong>Water body generator</strong> builds oceans, lakes, rivers, and ponds.</li><li><strong>Water surface generator</strong> builds the shoreline, waves, foam, and ripples.</li><li><strong>Water simulation</strong> steps flow, currents, and land collisions.</li></ol>
+<ol><li><strong>Water body generator</strong> builds oceans, lakes, rivers, and ponds.</li><li><strong>Water surface generator</strong> builds the shoreline.</li><li><strong>Water simulation</strong> steps flow, currents, and land collisions. It is not painted.</li></ol>
 <h2 id="algorithms">Algorithms</h2>
 <h3 id="water-bodies">Water bodies</h3>
 <p><code>water_body.dart</code></p>
 <ul><li><strong>Simplex noise and domain warping</strong> move the coastline off a straight edge. One map side still holds the ocean (<code>seed.abs() % 4</code>).</li><li><strong>Hydraulic erosion</strong> drops water on land, walks downhill, and cuts channels where the slope can carry sediment.</li><li><strong>Voronoi watersheds</strong> assign every cell to the nearest basin site. Lakes sit in the lowest cell of a low basin.</li><li><strong>Flow fields</strong> point each land cell at its lowest neighbor. Rivers follow the cells that collect the most flow.</li><li><strong>Cellular automata</strong> flood neighboring cells that sit below a height threshold, so basins fill instead of staying as single dots.</li><li>Ponds are small local minima that survive the flood.</li></ul>
 <h3 id="water-surface">Water surface</h3>
 <p><code>water_surface.dart</code></p>
-<p>The shoreline is the land/ocean edge of the mask. Domain warping nudges those points. Waves are a sine lift along that edge. Foam is the even samples of the same edge. Ripples are rings around lakes and ponds.</p>
+<p>The shoreline is the land/ocean edge of the mask. Domain warping nudges those points. The painter draws the still water and the shore.</p>
 <h3 id="water-simulation">Water simulation</h3>
 <p><code>water_sim.dart</code></p>
 <p>A coarse grid stores depth and a horizontal velocity. Each step applies a shallow-water update: velocity follows the depth gradient, depth changes from neighboring flux, and land cells stay dry. <code>currentAt</code> reads the current at a map point.</p>
@@ -52,7 +52,7 @@
 <pre><code>import &#x27;package:triebwerk_aquatic/triebwerk_aquatic.dart&#x27;;
 
 final bodies = generateWaterBodies(seed);
-paintAquatic(canvas, size, bodies, seconds: 1.2);</code></pre>
+paintAquatic(canvas, size, bodies);</code></pre>
       <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
     </main>
   </div>
