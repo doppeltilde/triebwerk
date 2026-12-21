@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>triebwerk_flora · Triebwerk</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <a class="brand" href="../index.html">Triebwerk</a>
+<div class="tag">Narrative game engine</div>
+<div class="section">Guide</div><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../example.html">Example</a></li>
+<li><a href="../develop.html">Develop</a></li>
+</ul>
+<div class="section">Packages</div><ul>
+<li><a href="../packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
+<li><a href="../packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="../packages/triebwerk_npc_sheet.html">triebwerk_npc_sheet</a></li>
+<li><a href="../packages/triebwerk_flora.html">triebwerk_flora</a></li>
+<li><a href="../packages/triebwerk_aquatic.html">triebwerk_aquatic</a></li>
+<li><a href="../packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
+<li><a href="../packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
+</ul>
+<div class="section">Reference</div><ul>
+<li><a href="../api/index.html">API</a></li>
+</ul>
+    </nav>
+    <main>
+      <h1 id="triebwerk-flora">triebwerk_flora</h1>
+<p><img src="../assets/packages/triebwerk_flora.png" alt="triebwerk_flora"></p>
+<p>Part of <a href="../index.html">Triebwerk</a>. Vegetation, foliage, and flora grown from L-systems and painted on a Flutter canvas.</p>
+<p>Public entry points are exported from <code>lib/triebwerk_flora.dart</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul><li>Rewrites a plant string with a stochastic L-system (<code>rewriteLSystem</code>).</li><li>Walks that string with a turtle and builds stems, leaves, and blooms (<code>interpretTurtle</code>).</li><li>Fits the grown mesh to a root and height (<code>growFlora</code>).</li><li>Paints trees, palms, cacti, ferns, grass, flowers, reeds, and potted plants (<code>paintFlora</code>).</li></ul>
+<p>The same seed always grows the same plant.</p>
+<h2 id="algorithms">Algorithms</h2>
+<h3 id="l-system-rewrite">L-system rewrite</h3>
+<p><code>lsystem.dart</code></p>
+<p>An L-system is an axiom plus productions. Each generation replaces every symbol in parallel. A symbol with no production stays as it is.</p>
+<p>Some species use weighted stochastic productions. A seeded generator picks one rewrite, so two trees of the same kind can branch differently and still stay stable.</p>
+<p>Rewrite stops if the string reaches 6000 symbols.</p>
+<h3 id="turtle-interpretation">Turtle interpretation</h3>
+<p><code>turtle.dart</code></p>
+<p>The turtle starts at the origin, heading up:</p>
+<table><thead><tr><th>Symbol</th><th>Action</th></tr></thead><tbody><tr><td><code>F</code>, <code>G</code></td><td>Draw a segment and step forward</td></tr><tr><td><code>f</code></td><td>Step forward without drawing</td></tr><tr><td><code>+</code></td><td>Turn left by the species angle</td></tr><tr><td><code>-</code></td><td>Turn right by the species angle</td></tr><tr><td><code>[</code></td><td>Push pose, increase depth, thin the stroke</td></tr><tr><td><code>]</code></td><td>Pop pose</td></tr><tr><td><code>L</code></td><td>Place a leaf</td></tr><tr><td><code>B</code></td><td>Place a bloom</td></tr></tbody></table>
+<p><code>fitFloraMesh</code> then scales the mesh so its height matches the caller and sits the lowest point on the root.</p>
+<h3 id="species-grammars">Species grammars</h3>
+<p><code>species.dart</code></p>
+<p>Each <code>FloraKind</code> has its own axiom, productions, angle, and stroke:</p>
+<ul><li>Broadleaf: <code>X → F-[[X]+X]+F[+FX]-X</code>, with two lighter variants.</li><li>Pine: a straight leader with paired needle branches.</li><li>Palm: a trunk that opens into curved fronds.</li><li>Cactus: a thick column with short arms.</li><li>Savanna: a tall trunk and a flat crown.</li><li>Fern: the classic <code>F+[[X]-L]-F[-FX]+L</code> frond.</li><li>Bush, grass, flower, reed, and potted plants use shorter versions of the same turtle.</li></ul>
+<p>If a rewritten word never emits <code>L</code>, <code>ensureLeafTips</code> adds a leaf on every pop so the canopy still reads at map scale.</p>
+<h2 id="usage">Usage</h2>
+<pre><code>import &#x27;package:triebwerk_flora/triebwerk_flora.dart&#x27;;
+
+paintFlora(
+  canvas,
+  const Offset(40, 80),
+  kind: FloraKind.broadleaf,
+  seed: 7,
+  height: 28,
+);</code></pre>
+      <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
+    </main>
+  </div>
+</body>
+</html>

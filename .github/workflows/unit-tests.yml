@@ -67,6 +67,66 @@ jobs:
         working-directory: packages/triebwerk_narrative_actors
         run: flutter test
 
+  triebwerk_npc_sheet:
+    name: triebwerk_npc_sheet
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Test
+        working-directory: packages/triebwerk_npc_sheet
+        run: flutter test
+
+  triebwerk_flora:
+    name: triebwerk_flora
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Test
+        working-directory: packages/triebwerk_flora
+        run: flutter test
+
+  triebwerk_aquatic:
+    name: triebwerk_aquatic
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Test
+        working-directory: packages/triebwerk_aquatic
+        run: flutter test
+
   triebwerk_world_map:
     name: triebwerk_world_map
     runs-on: ubuntu-latest

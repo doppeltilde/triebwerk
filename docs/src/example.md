@@ -22,6 +22,9 @@ flutter run -d macos
 - **World map.** Change the seed, rebuild, switch era, drag the clock, and tap a pin.
 - **Narrative session.** Travel, wait, talk to Mara, buy the hall key, use the bed, then save and restore.
 - **Walk and actors.** Tap the floor. The walker paths around the walls.
+- **NPC sheet.** Open the lineup and inspect the clothed character sheet.
+- **Flora.** Open the L-system plant lineup.
+- **Aquatic.** Watch the generated ocean, lakes, rivers, foam, and currents.
 - **Traffic.** Pause the sample map, toggle lights, and watch cars reserve junctions.
 
 The example imports the umbrella library:

@@ -8,7 +8,7 @@ import 'stable_rng.dart';
 import 'terrain_chart.dart';
 import 'world_theme.dart';
 
-export 'coast_mask.dart' show coastPath, coastPolygon, inWater;
+export 'coast_mask.dart' show coastPath, inWater;
 
 /// One drawn corridor after orthogonal / 45° routing.
 class RoutedSpan {
@@ -70,11 +70,11 @@ List<Offset> routeOrtho45(Offset a, Offset b) {
   return [a, Offset(a.dx, a.dy + (ady - adx) * sy), b];
 }
 
-List<Offset> routePreferLand(Offset a, Offset b, int coast, Size size) {
+List<Offset> routePreferLand(Offset a, Offset b, int seed, Size size) {
   final first = routeOrtho45(a, b);
   final alt = _routeOther(a, b);
-  final firstWet = _wetCount(first, coast, size);
-  final altWet = _wetCount(alt, coast, size);
+  final firstWet = _wetCount(first, seed, size);
+  final altWet = _wetCount(alt, seed, size);
   return altWet < firstWet ? alt : first;
 }
 
@@ -137,7 +137,7 @@ Path roundedPolyline(List<Offset> points, double radius) {
 }
 
 MapNetwork buildMapNetwork(MapWorld world, Size size) {
-  final coast = terrainCoast(world.terrainSeed ?? 0);
+  final seed = world.terrainSeed ?? 0;
   final theme = worldThemeById(
     world.themeId ?? worldThemeForSeed(world.terrainSeed ?? 0).id,
   );
@@ -157,10 +157,10 @@ MapNetwork buildMapNetwork(MapWorld world, Size size) {
     roads.add(
       RoutedSpan(
         points: _organicRoad(
-          routePreferLand(at(from), at(to), coast, size),
-          coast: coast,
+          routePreferLand(at(from), at(to), seed, size),
+          seed: seed,
           size: size,
-          seed: childSeed(world.terrainSeed ?? 0, 'road', '$a-$b'),
+          roadSeed: childSeed(seed, 'road', '$a-$b'),
           style: theme.roadStyle,
         ),
         locked: locked,
@@ -185,8 +185,8 @@ MapNetwork buildMapNetwork(MapWorld world, Size size) {
     highways.add(
       RoutedSpan(
         points: [
-          for (final point in _routeChain(raw, coast, size))
-            _inland(point, coast, size),
+          for (final point in _routeChain(raw, seed, size))
+            _inland(point, seed, size),
         ],
         highway: true,
         number: i + 1,
@@ -203,9 +203,7 @@ MapNetwork buildMapNetwork(MapWorld world, Size size) {
     ];
     stations.addAll(raw);
     rails.add(
-      RoutedSpan(
-        points: _keepOnLand(_routeChain(raw, coast, size), coast, size),
-      ),
+      RoutedSpan(points: _keepOnLand(_routeChain(raw, seed, size), seed, size)),
     );
   }
 
@@ -218,10 +216,10 @@ MapNetwork buildMapNetwork(MapWorld world, Size size) {
     ..._crossings(
       roads.where((span) => !span.locked).toList(),
       rails,
-      coast,
+      seed,
       size,
     ),
-    ..._waterCrossings([...roads, ...highways, ...rails], coast, size),
+    ..._waterCrossings([...roads, ...highways, ...rails], seed, size),
   ]);
 
   return MapNetwork(
@@ -277,13 +275,13 @@ List<MapLink> _primaryRoadLinks(MapWorld world) {
 
 List<Offset> _organicRoad(
   List<Offset> route, {
-  required int coast,
-  required Size size,
   required int seed,
+  required Size size,
+  required int roadSeed,
   required String style,
 }) {
   if (route.length < 2) return route;
-  final random = Mulberry32(seed);
+  final random = Mulberry32(roadSeed);
   final maximumBend = math.min(switch (style) {
     'grid' => 0.0,
     'axial' => 5.0,
@@ -305,7 +303,7 @@ List<Offset> _organicRoad(
       final midpoint = Offset.lerp(start, end, 0.5)!;
       var candidate = midpoint + normal * bend;
       bool wet(Offset point) =>
-          inWater(Offset(point.dx / size.width, point.dy / size.height), coast);
+          inWater(Offset(point.dx / size.width, point.dy / size.height), seed);
       if (wet(candidate)) candidate = midpoint - normal * bend;
       if (!wet(candidate) && (candidate - midpoint).distance > 3) {
         points.add(candidate);
@@ -316,17 +314,17 @@ List<Offset> _organicRoad(
   return points;
 }
 
-List<Offset> _keepOnLand(List<Offset> points, int coast, Size size) {
+List<Offset> _keepOnLand(List<Offset> points, int seed, Size size) {
   if (points.length < 3) return points;
   return [
     points.first,
     for (final point in points.skip(1).take(points.length - 2))
-      _inland(point, coast, size),
+      _inland(point, seed, size),
     points.last,
   ];
 }
 
-bool _nearShore(Offset n, int coast) {
+bool _nearShore(Offset n, int seed) {
   const deltas = [
     Offset(0.02, 0),
     Offset(-0.02, 0),
@@ -335,25 +333,25 @@ bool _nearShore(Offset n, int coast) {
     Offset(0.03, 0.03),
     Offset(-0.03, 0.03),
   ];
-  return deltas.any((delta) => inWater(n + delta, coast));
+  return deltas.any((delta) => inWater(n + delta, seed));
 }
 
-Offset _inland(Offset point, int coast, Size size) {
+Offset _inland(Offset point, int seed, Size size) {
   var current = point;
   for (var step = 0; step < 40; step++) {
     final n = Offset(current.dx / size.width, current.dy / size.height);
-    if (!inWater(n, coast) && !_nearShore(n, coast)) return current;
+    if (!inWater(n, seed) && !_nearShore(n, seed)) return current;
     final center = Offset(size.width * 0.5, size.height * 0.5);
     current = Offset.lerp(current, center, 0.12)!;
   }
   return current;
 }
 
-List<Offset> _routeChain(List<Offset> raw, int coast, Size size) {
+List<Offset> _routeChain(List<Offset> raw, int seed, Size size) {
   if (raw.length < 2) return raw;
   final points = <Offset>[raw.first];
   for (var i = 0; i < raw.length - 1; i++) {
-    final piece = routePreferLand(raw[i], raw[i + 1], coast, size);
+    final piece = routePreferLand(raw[i], raw[i + 1], seed, size);
     points.addAll(piece.skip(1));
   }
   return points;
@@ -362,7 +360,7 @@ List<Offset> _routeChain(List<Offset> raw, int coast, Size size) {
 List<MapCrossing> _crossings(
   List<RoutedSpan> roads,
   List<RoutedSpan> rails,
-  int coast,
+  int seed,
   Size size,
 ) {
   final hits = <MapCrossing>[];
@@ -377,7 +375,7 @@ List<MapCrossing> _crossings(
             at: hit,
             overWater: inWater(
               Offset(hit.dx / size.width, hit.dy / size.height),
-              coast,
+              seed,
             ),
           ),
         );
@@ -407,26 +405,19 @@ List<MapCrossing> _deduplicateCrossings(List<MapCrossing> crossings) {
   return unique;
 }
 
-List<MapCrossing> _waterCrossings(
-  List<RoutedSpan> spans,
-  int coast,
-  Size size,
-) {
+List<MapCrossing> _waterCrossings(List<RoutedSpan> spans, int seed, Size size) {
   final hits = <MapCrossing>[];
   for (final span in spans) {
     for (var i = 0; i < span.points.length - 1; i++) {
       final a = span.points[i];
       final b = span.points[i + 1];
-      var wasWet = inWater(
-        Offset(a.dx / size.width, a.dy / size.height),
-        coast,
-      );
+      var wasWet = inWater(Offset(a.dx / size.width, a.dy / size.height), seed);
       for (var step = 1; step <= 12; step++) {
         final t = step / 12;
         final point = Offset.lerp(a, b, t)!;
         final wet = inWater(
           Offset(point.dx / size.width, point.dy / size.height),
-          coast,
+          seed,
         );
         if (wet != wasWet) {
           hits.add(MapCrossing(at: point, overWater: true));
@@ -454,14 +445,14 @@ Offset? segmentHit(Offset a, Offset b, Offset c, Offset d) {
   return Offset(a.dx + (b.dx - a.dx) * t, a.dy + (b.dy - a.dy) * t);
 }
 
-int _wetCount(List<Offset> points, int coast, Size size) {
+int _wetCount(List<Offset> points, int seed, Size size) {
   var wet = 0;
   for (var i = 0; i < points.length - 1; i++) {
     for (var step = 0; step <= 6; step++) {
       final point = Offset.lerp(points[i], points[i + 1], step / 6)!;
       if (inWater(
         Offset(point.dx / size.width, point.dy / size.height),
-        coast,
+        seed,
       )) {
         wet++;
       }

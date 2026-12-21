@@ -33,7 +33,7 @@ void main() {
     expect(world.themeId, worldThemeForSeed(42).id);
     expect(validateTerrainWorld(world), isEmpty);
     for (final place in world.locations) {
-      expect(inWater(Offset(place.dx, place.dy), terrainCoast(42)), isFalse);
+      expect(inWater(Offset(place.dx, place.dy), 42), isFalse);
     }
   });
 
@@ -56,7 +56,7 @@ void main() {
       containsAll(worldThemeForSeed(7).landUses),
     );
     for (final mark in chart.curiosities) {
-      expect(inWater(Offset(mark.dx, mark.dy), terrainCoast(7)), isFalse);
+      expect(inWater(Offset(mark.dx, mark.dy), 7), isFalse);
     }
   });
 
@@ -164,14 +164,14 @@ void main() {
       final theme = worldThemeForSeed(seed);
       for (final cell in cells) {
         expect(cell.polygon.length, greaterThanOrEqualTo(3));
-        expect(inWater(cell.site, terrainCoast(seed)), isFalse);
+        expect(inWater(cell.site, seed), isFalse);
         expect(theme.biomeIds, contains(cell.sample.primary.name));
       }
 
       for (var x = 0.06; x <= 0.94; x += 0.08) {
         for (var y = 0.06; y <= 0.94; y += 0.08) {
           final point = Offset(x, y);
-          if (inWater(point, terrainCoast(seed))) continue;
+          if (inWater(point, seed)) continue;
           var nearest = cells.first;
           var best = double.infinity;
           for (final cell in cells) {
@@ -254,7 +254,7 @@ void main() {
         }),
       );
       for (final region in regions) {
-        expect(inWater(region.center, terrainCoast(seed)), isFalse);
+        expect(inWater(region.center, seed), isFalse);
         expect(region.width, inInclusiveRange(0.2, 0.5));
         expect(region.height, inInclusiveRange(0.2, 0.5));
       }
@@ -423,10 +423,7 @@ void main() {
           final bank = cultureNameBanks[theme.cultureId]!;
           expect(bank.townStarts.any(place.displayName.startsWith), isTrue);
           expect(bank.townEnds.any(place.displayName.endsWith), isTrue);
-          expect(
-            inWater(Offset(place.dx, place.dy), terrainCoast(seed)),
-            isFalse,
-          );
+          expect(inWater(Offset(place.dx, place.dy), seed), isFalse);
         }
 
         final chart = generateTerrainChart(world);
@@ -435,10 +432,7 @@ void main() {
           containsAll(theme.landUses),
         );
         for (final mark in chart.curiosities) {
-          expect(
-            inWater(Offset(mark.dx, mark.dy), terrainCoast(seed)),
-            isFalse,
-          );
+          expect(inWater(Offset(mark.dx, mark.dy), seed), isFalse);
         }
       }
       expect(themeIds, hasLength(2));
@@ -491,27 +485,23 @@ void main() {
         containsAll(theme.landUses),
       );
       for (final place in world.locations) {
-        expect(
-          inWater(Offset(place.dx, place.dy), terrainCoast(seed)),
-          isFalse,
-        );
+        expect(inWater(Offset(place.dx, place.dy), seed), isFalse);
       }
       for (final mark in chart.curiosities) {
-        expect(inWater(Offset(mark.dx, mark.dy), terrainCoast(seed)), isFalse);
+        expect(inWater(Offset(mark.dx, mark.dy), seed), isFalse);
       }
       for (final region in regions) {
-        expect(inWater(region.center, terrainCoast(seed)), isFalse);
+        expect(inWater(region.center, seed), isFalse);
       }
     }
   });
 
   test('terrain world validation rejects a settlement placed in water', () {
     final world = generateTerrainWorld(43736);
-    final coast = terrainCoast(43736);
     final water = [
       for (var x = 0.02; x < 0.99; x += 0.02)
         for (var y = 0.02; y < 0.99; y += 0.02) Offset(x, y),
-    ].firstWhere((point) => inWater(point, coast));
+    ].firstWhere((point) => inWater(point, 43736));
     final first = world.locations.first;
     final moved = MapLocation(
       id: first.id,
@@ -552,13 +542,12 @@ void main() {
       final city = world.locations.firstWhere(
         (place) => place.background == 'city',
       );
-      final coast = terrainCoast(seed);
       final point = Offset(city.dx, city.dy);
       final coastal =
-          inWater(point, coast) ||
-          inWater(point + const Offset(0, 0.05), coast) ||
-          inWater(point + const Offset(0.04, 0.03), coast) ||
-          inWater(point + const Offset(-0.04, 0.03), coast);
+          inWater(point, seed) ||
+          inWater(point + const Offset(0, 0.05), seed) ||
+          inWater(point + const Offset(0.04, 0.03), seed) ||
+          inWater(point + const Offset(-0.04, 0.03), seed);
       if (!coastal) continue;
 
       final recorder = PictureRecorder();

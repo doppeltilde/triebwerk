@@ -20,6 +20,9 @@
 <div class="section">Packages</div><ul>
 <li><a href="../packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
 <li><a href="../packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="../packages/triebwerk_npc_sheet.html">triebwerk_npc_sheet</a></li>
+<li><a href="../packages/triebwerk_flora.html">triebwerk_flora</a></li>
+<li><a href="../packages/triebwerk_aquatic.html">triebwerk_aquatic</a></li>
 <li><a href="../packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
 <li><a href="../packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
 </ul>
@@ -33,7 +36,7 @@
 <p>Part of <a href="../index.html">Triebwerk</a>. Seeded world generation and the world-map canvas. The same integer seed always rebuilds the same continent, biomes, settlements, roads, rivers, and climate.</p>
 <p>Public entry points are exported from <code>lib/triebwerk_world_map.dart</code>.</p>
 <h2 id="what-it-does">What it does</h2>
-<ul><li>Builds a <code>MapWorld</code> from a seed (<code>generateTerrainWorld</code>).</li><li>Builds a terrain chart: highways, railways, and land-use marks (<code>generateTerrainChart</code>).</li><li>Paints the chart with <code>WorldMapPainter</code>, including era restyles (<code>WorldEra</code>).</li><li>Routes roads and rails onto land (<code>buildMapNetwork</code>).</li><li>Scores biome regions so the player can enter wilderness maps.</li></ul>
+<ul><li>Builds a <code>MapWorld</code> from a seed (<code>generateTerrainWorld</code>).</li><li>Builds a terrain chart: highways, railways, and land-use marks (<code>generateTerrainChart</code>).</li><li>Paints the chart with <code>WorldMapPainter</code>, including era restyles (<code>WorldEra</code>).</li><li>Asks <code>triebwerk_flora</code> to grow and paint trees, grass, reeds, and other plants.</li><li>Routes roads and rails onto land (<code>buildMapNetwork</code>).</li><li>Scores biome regions so the player can enter wilderness maps.</li></ul>
 <h2 id="algorithms">Algorithms</h2>
 <h3 id="deterministic-hashing-and-random-numbers">Deterministic hashing and random numbers</h3>
 <p><code>stable_rng.dart</code></p>
@@ -48,10 +51,9 @@
 <ul><li><strong>Elevation</strong>: fBm ridge plus inland bias and the theme’s relief.</li><li><strong>Moisture</strong>: theme base moisture plus fBm.</li><li><strong>Temperature</strong>: theme base, a latitude term from <code>y</code>, local fBm, and cooling from elevation.</li></ul>
 <p><code>sample</code> ranks every biome allowed by the world theme. Each biome gets a score from elevation, moisture, temperature, and a near-coast flag (<code>_inland &lt; 0.22</code>). The top two biomes become <code>primary</code> and <code>secondary</code>. Palette mix is a constant <code>0.35</code>.</p>
 <p>Biomes: temperate, jungle, desert, badlands, savanna, mountains, alpine, boreal, steppe, tundra, wetlands, tropical coast, mediterranean, volcanic.</p>
-<h3 id="coast-mask">Coast mask</h3>
-<p><code>coast_mask.dart</code></p>
-<ul><li><code>terrainCoast(seed)</code> is <code>seed.abs() % 4</code> and picks which edge holds the sea.</li><li>The sea is a fixed polygon, mirrored or swapped for the other three sides.</li><li><strong><code>inWater</code></strong> is an even-odd ray cast against that polygon.</li><li><strong><code>coastPath</code></strong> draws the same polygon with quadratic mid-point curves.</li></ul>
-<p><code>TerrainField._inland</code> is a separate 0…1 distance from the sea edge, used by climate and rivers.</p>
+<h3 id="water">Water</h3>
+<p><code>coast_mask.dart</code> asks <code>triebwerk_aquatic</code> for the ocean. <code>terrainCoast(seed)</code> is still <code>seed.abs() % 4</code> and picks which edge holds the sea. <code>inWater</code> and <code>coastPath</code> read the generated ocean, so settlements, roads, and regions stay on land.</p>
+<p><code>TerrainField._inland</code> is a separate 0…1 distance from that sea edge, used by climate.</p>
 <h3 id="voronoi-biome-cells">Voronoi biome cells</h3>
 <p><code>voronoi.dart</code>, <code>biome_cells.dart</code></p>
 <p>Biome wash on the world map is a Voronoi diagram. Climate still comes from <code>TerrainField</code>; Voronoi only partitions the land so neighboring biomes share a border.</p>
@@ -76,9 +78,7 @@
 <ul><li><strong>Primary road subset</strong> (<code>_primaryRoadLinks</code>): keep about half the links. Prefer city links, then town/village links, then shorter links.</li><li><strong><code>routeOrtho45</code></strong>: connect two points with an axis-aligned run and a 45° finish.</li><li><strong><code>_routeOther</code></strong>: the opposite elbow (vertical first, or horizontal first).</li><li><strong><code>routePreferLand</code></strong>: sample both candidates and keep the one with fewer wet samples.</li><li><strong><code>_organicRoad</code></strong>: on spans of 70 or more, offset the midpoint along the segment normal. Bend size is limited by the culture road style (<code>grid</code> stays straight). A wet bend is flipped to the other side.</li><li><strong><code>_inland</code> / <code>_keepOnLand</code></strong>: nudge points out of water.</li><li><strong><code>roundedPolyline</code></strong>: cut each corner and replace it with a quadratic Bézier.</li><li><strong><code>segmentHit</code></strong>: parametric line-segment intersection. Hits near either endpoint are ignored.</li><li><strong>Water crossings</strong>: walk each span in 12 steps and record land/water changes.</li><li>Crossings closer than 18 units of the same kind are dropped.</li><li>A roundabout is placed at any settlement with road degree 3 or more, and at the city.</li></ul>
 <h3 id="rivers-and-lakes">Rivers and lakes</h3>
 <p><code>biome.dart</code></p>
-<p><strong><code>generateRivers</code></strong></p>
-<ul><li>Propose 28 random points and keep the highest elevation as the source.</li><li>Walk up to 36 steps on the 8-neighborhood (axis steps and 0.7 diagonals).</li><li>Shuffle directions with Fisher–Yates, add a small wander, and take the neighbor with the lowest elevation.</li><li>Stop when the walk cannot descend or inland distance falls below <code>0.12</code>.</li><li>Keep the path only if it has more than three points.</li></ul>
-<p><strong><code>generateLakes</code></strong>: up to 40 rejection samples. Keep inland, low-elevation, wet points.</p>
+<p><code>generateRivers</code> and <code>generateLakes</code> return the channels and lake centers built by <code>triebwerk_aquatic</code>. The world map paints the full water field, including ponds, shore foam, and currents.</p>
 <h3 id="biome-region-placement">Biome-region placement</h3>
 <p><code>terrain_regions.dart</code></p>
 <ul><li>Sample 80 inland candidates (or a land grid if none land).</li><li>For each theme region kind, score every candidate with <code>_regionSuitability</code> (weights on moisture, temperature, and elevation).</li><li>Subtract a penalty when the candidate is closer than <code>0.28</code> to an already chosen region, or closer than <code>0.24</code> to a settlement.</li><li>The highest score becomes the region center. Width, height, and angle get a small seeded jitter.</li><li><strong><code>_regionOutline</code></strong>: a 40-step polar loop whose radius is <code>0.82…0.98</code> of the ellipse.</li></ul>
@@ -89,6 +89,9 @@
 <h3 id="atlas-index">Atlas index</h3>
 <p><code>atlas_model.dart</code></p>
 <p><code>buildAtlasIndex</code> samples climate at each location and records biome, culture, and a child seed. <code>signature</code> concatenates those fields so a host can detect a changed world.</p>
+<h3 id="vegetation-paint">Vegetation paint</h3>
+<p><code>flora_marks.dart</code></p>
+<p>Each vegetation mark calls <code>paintFlora</code> from <code>triebwerk_flora</code>, which rewrites an L-system, walks a turtle, and paints the grown mesh. Biome clusters pick a <code>FloraKind</code> from the sampled biome.</p>
 <h3 id="era-and-theme-restyle">Era and theme restyle</h3>
 <p><code>world_era.dart</code>, <code>map_theme.dart</code>, <code>world_theme.dart</code></p>
 <p>These are lookup tables and paint palettes. They change colors, vehicles, and labels. Generation algorithms stay the same.</p>

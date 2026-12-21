@@ -20,6 +20,9 @@
 <div class="section">Packages</div><ul>
 <li><a href="../packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
 <li><a href="../packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="../packages/triebwerk_npc_sheet.html">triebwerk_npc_sheet</a></li>
+<li><a href="../packages/triebwerk_flora.html">triebwerk_flora</a></li>
+<li><a href="../packages/triebwerk_aquatic.html">triebwerk_aquatic</a></li>
 <li><a href="../packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
 <li><a href="../packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
 </ul>
@@ -33,7 +36,7 @@
 <p>Part of <a href="../index.html">Triebwerk</a>. Walk navigation, NPC and pet actors, and the painted figures used on town and interior maps.</p>
 <p>Public entry points are exported from <code>lib/triebwerk_narrative_actors.dart</code>.</p>
 <h2 id="what-it-does">What it does</h2>
-<ul><li>Bakes a walk grid from <code>walkable</code> / <code>canStep</code> callbacks (<code>WalkNav</code>).</li><li>Paths the player and NPCs around buildings and props.</li><li>Follows a path at constant speed (<code>WalkTrip</code>).</li><li>Holds runtime NPC and pet state (<code>NpcActorData</code>, <code>PetActorData</code>).</li><li>Paints characters, pets, and interior props.</li></ul>
+<ul><li>Bakes a walk grid from <code>walkable</code> / <code>canStep</code> callbacks (<code>WalkNav</code>).</li><li>Paths the player and NPCs around buildings and props.</li><li>Follows a path at constant speed (<code>WalkTrip</code>).</li><li>Holds runtime NPC and pet state (<code>NpcActorData</code>, <code>PetActorData</code>).</li><li>Paints characters, pets, and interior props.</li><li>Asks <code>triebwerk_flora</code> to paint indoor plants and flowers.</li></ul>
 <h2 id="algorithms">Algorithms</h2>
 <h3 id="walk-grid-bake">Walk grid bake</h3>
 <p><code>walk_nav.dart</code></p>

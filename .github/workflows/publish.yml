@@ -50,6 +50,9 @@ jobs:
         run: |
           (cd packages/triebwerk_narrative_session && dart test)
           (cd packages/triebwerk_narrative_actors && flutter test)
+          (cd packages/triebwerk_npc_sheet && flutter test)
+          (cd packages/triebwerk_flora && flutter test)
+          (cd packages/triebwerk_aquatic && flutter test)
           (cd packages/triebwerk_world_map && flutter test)
           (cd packages/triebwerk_traffic_sim && dart test)
           (cd example && flutter test)

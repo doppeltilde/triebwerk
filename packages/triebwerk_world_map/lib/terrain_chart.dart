@@ -62,7 +62,6 @@ TerrainChart generateTerrainChart(MapWorld world) {
   final seed = world.terrainSeed ?? 0;
   final theme = worldThemeById(world.themeId ?? worldThemeForSeed(seed).id);
   final random = math.Random(seed * 91 + 13);
-  final coast = terrainCoast(seed);
   final city =
       places.where((place) => place.background == 'city').firstOrNull ??
       places.first;
@@ -90,8 +89,8 @@ TerrainChart generateTerrainChart(MapWorld world) {
     final kind = landUses[index];
     final anchor = _anchorFor(kind);
     final spot =
-        _near(anchor, kind, places, placed, random, coast) ??
-        _open(random, placed, coast);
+        _near(anchor, kind, places, placed, random, seed) ??
+        _open(random, placed, seed);
     if (spot == null) continue;
     placed.add(spot);
     curiosities.add(
@@ -142,7 +141,7 @@ Offset? _near(
   List<MapLocation> places,
   List<Offset> placed,
   math.Random random,
-  int coast,
+  int seed,
 ) {
   final homes = places.where((place) => place.background == anchor).toList();
   if (homes.isEmpty) return null;
@@ -156,27 +155,27 @@ Offset? _near(
       home.dx + math.cos(angle) * distance,
       home.dy + math.sin(angle) * distance,
     );
-    if (_fits(spot, placed, coast)) return spot;
+    if (_fits(spot, placed, seed)) return spot;
   }
   return null;
 }
 
-Offset? _open(math.Random random, List<Offset> placed, int coast) {
+Offset? _open(math.Random random, List<Offset> placed, int seed) {
   for (var attempt = 0; attempt < 80; attempt++) {
     final spot = Offset(
       0.12 + random.nextDouble() * 0.76,
       0.16 + random.nextDouble() * 0.68,
     );
-    if (_fits(spot, placed, coast)) return spot;
+    if (_fits(spot, placed, seed)) return spot;
   }
   return null;
 }
 
-bool _fits(Offset spot, List<Offset> placed, int coast) {
+bool _fits(Offset spot, List<Offset> placed, int seed) {
   if (spot.dx < 0.07 || spot.dx > 0.93 || spot.dy < 0.12 || spot.dy > 0.9) {
     return false;
   }
-  if (inWater(spot, coast)) return false;
+  if (inWater(spot, seed)) return false;
   return placed.every((other) => (other - spot).distance >= 0.075);
 }
 

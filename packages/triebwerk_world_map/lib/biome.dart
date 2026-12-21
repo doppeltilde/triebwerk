@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:triebwerk_aquatic/triebwerk_aquatic.dart';
 
 import 'seeded_terrain.dart';
 import 'stable_rng.dart';
@@ -291,86 +292,16 @@ class RiverPath {
 }
 
 List<RiverPath> generateRivers(int seed, {int count = 3}) {
-  final field = TerrainField(seed);
-  final rng = Mulberry32(childSeed(seed, 'world', 'rivers'));
-  final rivers = <RiverPath>[];
-  for (var i = 0; i < count; i++) {
-    var x = 0.08 + rng.nextDouble() * 0.84;
-    var y = 0.08 + rng.nextDouble() * 0.84;
-    var best = field.elevation(x, y);
-    for (var attempt = 0; attempt < 28; attempt++) {
-      final nx = 0.06 + rng.nextDouble() * 0.88;
-      final ny = 0.06 + rng.nextDouble() * 0.88;
-      final elev = field.elevation(nx, ny);
-      if (elev > best) {
-        best = elev;
-        x = nx;
-        y = ny;
-      }
-    }
-    final stepSize = 0.018 + rng.nextDouble() * 0.028;
-    final wander = 0.008 + rng.nextDouble() * 0.02;
-    final points = <Offset>[Offset(x, y)];
-    for (var step = 0; step < 36; step++) {
-      var bestDrop = field.elevation(x, y);
-      var nx = x;
-      var ny = y;
-      final dirs = <Offset>[
-        Offset(stepSize, 0),
-        Offset(-stepSize, 0),
-        Offset(0, stepSize),
-        Offset(0, -stepSize),
-        Offset(stepSize * 0.7, stepSize * 0.7),
-        Offset(-stepSize * 0.7, stepSize * 0.7),
-        Offset(stepSize * 0.7, -stepSize * 0.7),
-        Offset(-stepSize * 0.7, -stepSize * 0.7),
-      ];
-      for (var i = dirs.length - 1; i > 0; i--) {
-        final j = rng.nextInt(i + 1);
-        final swap = dirs[i];
-        dirs[i] = dirs[j];
-        dirs[j] = swap;
-      }
-      for (final dir in dirs) {
-        final tx = (x + dir.dx + (rng.nextDouble() - 0.5) * wander).clamp(
-          0.04,
-          0.96,
-        );
-        final ty = (y + dir.dy + (rng.nextDouble() - 0.5) * wander).clamp(
-          0.04,
-          0.96,
-        );
-        final elev = field.elevation(tx, ty);
-        if (elev < bestDrop) {
-          bestDrop = elev;
-          nx = tx;
-          ny = ty;
-        }
-      }
-      if ((nx - x).abs() < 0.001 && (ny - y).abs() < 0.001) break;
-      x = nx;
-      y = ny;
-      points.add(Offset(x, y));
-      if (field._inland(x, y) < 0.12) break;
-    }
-    if (points.length > 3) rivers.add(RiverPath(points));
-  }
-  return rivers;
+  return [
+    for (final river in generateWaterBodies(seed).rivers.take(count))
+      RiverPath(river.points),
+  ];
 }
 
 List<Offset> generateLakes(int seed, {int count = 3}) {
-  final field = TerrainField(seed);
-  final rng = Mulberry32(childSeed(seed, 'world', 'lakes'));
-  final lakes = <Offset>[];
-  for (var attempt = 0; attempt < 40 && lakes.length < count; attempt++) {
-    final x = 0.16 + rng.nextDouble() * 0.68;
-    final y = 0.16 + rng.nextDouble() * 0.68;
-    if (field._inland(x, y) < 0.2) continue;
-    if (field.elevation(x, y) > 0.55) continue;
-    if (field.moisture(x, y) < 0.45) continue;
-    lakes.add(Offset(x, y));
-  }
-  return lakes;
+  return [
+    for (final lake in generateWaterBodies(seed).lakes.take(count)) lake.center,
+  ];
 }
 
 double biomeDistance(Offset a, Offset b) {

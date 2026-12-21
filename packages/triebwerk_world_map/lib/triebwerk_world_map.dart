@@ -2,6 +2,7 @@ export 'atlas_model.dart';
 export 'biome.dart';
 export 'biome_cells.dart';
 export 'culture.dart';
+export 'flora_marks.dart';
 export 'culture_names.dart';
 export 'coast_mask.dart';
 export 'map_lab_data.dart';

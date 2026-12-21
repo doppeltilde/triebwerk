@@ -311,7 +311,6 @@ class CultureRegion {
 List<CultureRegion> generateCultureRegions(int worldSeed) {
   final rng = Mulberry32(childSeed(worldSeed, 'world', 'cultures'));
   final theme = worldThemeForSeed(worldSeed);
-  final coast = terrainCoast(worldSeed);
   final regions = <CultureRegion>[];
   for (var i = 0; i < 4; i++) {
     Offset? center;
@@ -320,7 +319,7 @@ List<CultureRegion> generateCultureRegions(int worldSeed) {
         0.12 + rng.nextDouble() * 0.76,
         0.12 + rng.nextDouble() * 0.76,
       );
-      if (!inWater(candidate, coast)) {
+      if (!inWater(candidate, worldSeed)) {
         center = candidate;
         break;
       }

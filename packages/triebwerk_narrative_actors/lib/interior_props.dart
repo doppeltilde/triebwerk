@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:triebwerk_flora/triebwerk_flora.dart';
 
 import 'prop_palette.dart';
 import 'stage_palette.dart';
@@ -226,21 +227,20 @@ void paintInteriorFurniture(
   }
 
   void plantPot(Offset at) {
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: at + Offset(0, unit * 0.45),
-          width: unit * 0.7,
-          height: unit * 0.5,
-        ),
-        const Radius.circular(2),
+    paintFlora(
+      canvas,
+      at + Offset(0, unit * 0.7),
+      kind: FloraKind.potted,
+      seed: (at.dx * 13 + at.dy * 7).round(),
+      height: unit * 1.6,
+      colors: const FloraColors(
+        bark: Color(0xFF6A4A30),
+        leaf: Color(0xFF568E63),
+        leafDark: Color(0xFF3E6A48),
+        bloom: Color(0xFFD48848),
+        pot: StagePalette.orange,
       ),
-      Paint()..color = StagePalette.orange,
-    );
-    canvas.drawCircle(
-      at,
-      unit * 0.48,
-      Paint()..color = const Color(0xFF568E63),
+      shadow: false,
     );
   }
 
@@ -1597,36 +1597,37 @@ void paintInteriorLife(
   ];
 
   void flower(Offset at, Color color) {
-    canvas.drawCircle(
-      at + const Offset(1, 1.5),
-      3.2,
-      Paint()..color = const Color(0x331A232C),
-    );
-    canvas.drawCircle(at, 2.4, Paint()..color = color);
-    canvas.drawCircle(at, 1.1, Paint()..color = StagePalette.cream);
-    canvas.drawLine(
-      at + const Offset(0, 2),
-      at + const Offset(0, 7),
-      Paint()
-        ..color = const Color(0xFF568E63)
-        ..strokeWidth = 1.2
-        ..strokeCap = StrokeCap.round,
+    paintFlora(
+      canvas,
+      at + const Offset(0, 8),
+      kind: FloraKind.flower,
+      seed: (at.dx * 11 + at.dy * 5).round(),
+      height: 16,
+      colors: FloraColors(
+        bark: const Color(0xFF568E63),
+        leaf: const Color(0xFF568E63),
+        leafDark: const Color(0xFF3E6A48),
+        bloom: color,
+      ),
+      shadow: false,
     );
   }
 
   void plant(Offset at) {
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(center: at + const Offset(0, 5), width: 8, height: 6),
-        const Radius.circular(2),
+    paintFlora(
+      canvas,
+      at + const Offset(0, 8),
+      kind: FloraKind.potted,
+      seed: (at.dx * 9 + at.dy * 3).round(),
+      height: 18,
+      colors: const FloraColors(
+        bark: Color(0xFF6A4A30),
+        leaf: Color(0xFF568E63),
+        leafDark: Color(0xFF79B37D),
+        bloom: Color(0xFFD48848),
+        pot: StagePalette.orange,
       ),
-      Paint()..color = StagePalette.orange,
-    );
-    canvas.drawCircle(at, 5.5, Paint()..color = const Color(0xFF568E63));
-    canvas.drawCircle(
-      at + const Offset(-3, -2),
-      3.4,
-      Paint()..color = const Color(0xFF79B37D),
+      shadow: false,
     );
   }
 

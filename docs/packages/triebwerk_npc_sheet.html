@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>triebwerk_npc_sheet · Triebwerk</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <a class="brand" href="../index.html">Triebwerk</a>
+<div class="tag">Narrative game engine</div>
+<div class="section">Guide</div><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../example.html">Example</a></li>
+<li><a href="../develop.html">Develop</a></li>
+</ul>
+<div class="section">Packages</div><ul>
+<li><a href="../packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
+<li><a href="../packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="../packages/triebwerk_npc_sheet.html">triebwerk_npc_sheet</a></li>
+<li><a href="../packages/triebwerk_flora.html">triebwerk_flora</a></li>
+<li><a href="../packages/triebwerk_aquatic.html">triebwerk_aquatic</a></li>
+<li><a href="../packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
+<li><a href="../packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
+</ul>
+<div class="section">Reference</div><ul>
+<li><a href="../api/index.html">API</a></li>
+</ul>
+    </nav>
+    <main>
+      <h1 id="triebwerk-npc-sheet">triebwerk_npc_sheet</h1>
+<p><img src="../assets/packages/triebwerk_npc_sheet.png" alt="triebwerk_npc_sheet"></p>
+<p>Part of <a href="../index.html">Triebwerk</a>. The standing character sheet used for NPC portraits. A host supplies a <code>SheetLook</code>, and <code>BodyStage</code> paints the head, hair, body, clothes, and hat.</p>
+<p>Public entry points are exported from <code>lib/triebwerk_npc_sheet.dart</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul><li>Describes one figure with <code>SheetLook</code>: age, hair, face, clothes, and hat.</li><li>Scales the body in head units with <code>BodyFrame</code>.</li><li>Paints the standing figure with <code>BodyStage</code>.</li><li>Poses the same figure with <code>paintPosedFigure</code>.</li></ul>
+<p>Children wear a smock. Men do not keep a dress, gown, or ao dai. The package paints clothed figures.</p>
+<h2 id="algorithms">Algorithms</h2>
+<h3 id="head-unit-body-frame">Head-unit body frame</h3>
+<p><code>body_frame.dart</code></p>
+<ul><li>The head is 537 pixels at scale 1. Body landmarks are multiples of that head.</li><li><code>gender</code> blends female and male landmark tables. <code>0</code> is female and <code>1</code> is male.</li><li>Age shortens the body below the neck. The head scale stays independent.</li></ul>
+<h3 id="paint-order">Paint order</h3>
+<p><code>body_stage.dart</code></p>
+<ol><li>Hair behind the head.</li><li>Torso, arms, hands, legs, and clothes.</li><li>Face, beard, and age lines.</li><li>Hair in front of the face.</li><li>Hat.</li></ol>
+<h2 id="usage">Usage</h2>
+<pre><code>import &#x27;package:triebwerk_npc_sheet/triebwerk_npc_sheet.dart&#x27;;
+
+final look = SheetLook.lineup.first;
+BodyStage(debugGuides: false, look: look);</code></pre>
+      <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
+    </main>
+  </div>
+</body>
+</html>

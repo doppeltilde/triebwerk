@@ -43,7 +43,7 @@ List<BiomeCell> _buildBiomeCells(int seed) {
         centroid.dx.clamp(0.02, 0.98),
         centroid.dy.clamp(0.02, 0.98),
       );
-      relaxed.add(inWater(next, coast) ? cell.site : next);
+      relaxed.add(inWater(next, seed) ? cell.site : next);
     }
     if (relaxed.length == sites.length) {
       sites = relaxed;
@@ -70,7 +70,7 @@ List<Offset> _landSites(int seed, int coast) {
       final nx = (x + 0.5 + (rng.nextDouble() - 0.5) * 0.72) / cols;
       final ny = (y + 0.5 + (rng.nextDouble() - 0.5) * 0.72) / rows;
       final at = Offset(nx.clamp(0.03, 0.97), ny.clamp(0.03, 0.97));
-      if (!inWater(at, coast)) sites.add(at);
+      if (!inWater(at, seed)) sites.add(at);
     }
   }
   if (sites.length >= 12) return sites;
@@ -78,7 +78,7 @@ List<Offset> _landSites(int seed, int coast) {
   for (var x = 0.08; x <= 0.92; x += 0.08) {
     for (var y = 0.08; y <= 0.92; y += 0.08) {
       final at = Offset(x, y);
-      if (!inWater(at, coast)) sites.add(at);
+      if (!inWater(at, seed)) sites.add(at);
     }
   }
   return sites;

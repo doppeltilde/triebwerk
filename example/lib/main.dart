@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'screens/aquatic_screen.dart';
+import 'screens/flora_screen.dart';
 import 'screens/session_screen.dart';
+import 'screens/sheet_screen.dart';
 import 'screens/traffic_screen.dart';
 import 'screens/walk_screen.dart';
 import 'screens/world_screen.dart';
@@ -44,7 +47,8 @@ class PlaygroundHome extends StatelessWidget {
           const Text(
             'This app imports package:triebwerk/triebwerk.dart. '
             'A host can instead depend on triebwerk_narrative_session, '
-            'triebwerk_narrative_actors, triebwerk_world_map, or '
+            'triebwerk_narrative_actors, triebwerk_npc_sheet, '
+            'triebwerk_flora, triebwerk_aquatic, triebwerk_world_map, or '
             'triebwerk_traffic_sim and import only that module.',
           ),
           const SizedBox(height: 20),
@@ -67,6 +71,24 @@ class PlaygroundHome extends StatelessWidget {
             module: 'triebwerk_narrative_actors',
             detail: 'Tap a room with walls. The walker paths around obstacles.',
             onOpen: () => _open(context, const WalkScreen()),
+          ),
+          _ModuleCard(
+            title: 'NPC sheet',
+            module: 'triebwerk_npc_sheet',
+            detail: 'Inspect the clothed character sheet lineup.',
+            onOpen: () => _open(context, const SheetScreen()),
+          ),
+          _ModuleCard(
+            title: 'Flora',
+            module: 'triebwerk_flora',
+            detail: 'Grow L-system trees, grass, flowers, and potted plants.',
+            onOpen: () => _open(context, const FloraScreen()),
+          ),
+          _ModuleCard(
+            title: 'Aquatic',
+            module: 'triebwerk_aquatic',
+            detail: 'Watch oceans, lakes, rivers, foam, and currents.',
+            onOpen: () => _open(context, const AquaticScreen()),
           ),
           _ModuleCard(
             title: 'Traffic',

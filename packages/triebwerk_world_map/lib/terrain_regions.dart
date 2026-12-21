@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:triebwerk_flora/triebwerk_flora.dart';
 
 import 'biome.dart';
+import 'flora_marks.dart';
 import 'map_lab_data.dart';
 import 'map_theme.dart';
 import 'coast_mask.dart';
@@ -133,7 +135,7 @@ List<TerrainRegion> generateTerrainRegions(
       3 => Offset(along, 1 - depth),
       _ => Offset(depth, along),
     };
-    if (!inWater(at, coast)) {
+    if (!inWater(at, worldSeed)) {
       candidates.add((at: at, sample: field.sample(at.dx, at.dy)));
     }
   }
@@ -141,7 +143,7 @@ List<TerrainRegion> generateTerrainRegions(
     for (var x = 0.04; x <= 0.96; x += 0.03) {
       for (var y = 0.04; y <= 0.96; y += 0.03) {
         final at = Offset(x, y);
-        if (!inWater(at, coast)) {
+        if (!inWater(at, worldSeed)) {
           candidates.add((at: at, sample: field.sample(at.dx, at.dy)));
         }
       }
@@ -394,15 +396,23 @@ Path _regionOutline(double width, double height, int seed) {
 
 void _paintGrassland(Canvas canvas, double width, double height, int seed) {
   final rng = Mulberry32(seed);
-  for (var i = 0; i < 80; i++) {
+  const colors = FloraColors(
+    bark: Color(0xFF6E7040),
+    leaf: Color(0xFF7D874B),
+    leafDark: Color(0xFF8E9860),
+    bloom: Color(0xFFC4B060),
+  );
+  for (var i = 0; i < 48; i++) {
     final x = (rng.nextDouble() - 0.5) * width * 0.9;
     final y = (rng.nextDouble() - 0.5) * height * 0.9;
-    canvas.drawLine(
+    paintFlora(
+      canvas,
       Offset(x, y + 3),
-      Offset(x + (rng.nextDouble() - 0.5) * 2, y - 2),
-      Paint()
-        ..color = i.isEven ? const Color(0x887D874B) : const Color(0x778E9860)
-        ..strokeWidth = 0.8,
+      kind: FloraKind.grass,
+      seed: seed + i * 13,
+      height: 6 + rng.nextDouble() * 3,
+      colors: colors,
+      shadow: false,
     );
   }
 }
@@ -431,6 +441,22 @@ void _paintFarmland(Canvas canvas, double width, double height, int seed) {
             ? const Color(0x886E7040)
             : const Color(0x887C633D),
     );
+    for (var column = 0; column < 9; column++) {
+      paintFlora(
+        canvas,
+        Offset(-width * 0.42 + column * width * 0.1, y + 2),
+        kind: FloraKind.grass,
+        seed: seed + row * 19 + column,
+        height: 5,
+        colors: const FloraColors(
+          bark: Color(0xFF6E7040),
+          leaf: Color(0xFF8A9A48),
+          leafDark: Color(0xFF6E7A38),
+          bloom: Color(0xFFC4B060),
+        ),
+        shadow: false,
+      );
+    }
   }
 }
 
@@ -447,12 +473,16 @@ void _paintWoodland(
       (rng.nextDouble() - 0.5) * width * 0.92,
       (rng.nextDouble() - 0.5) * height * 0.9,
     );
-    canvas.drawCircle(
-      at + const Offset(1, 1),
-      2.4 + rng.nextDouble() * 2.2,
-      Paint()..color = theme.treeB,
+    paintMapFlora(
+      canvas,
+      at + const Offset(0, 4),
+      kind: i.isEven ? FloraKind.broadleaf : FloraKind.pine,
+      seed: seed + i * 19,
+      height: 12 + rng.nextDouble() * 6,
+      theme: theme,
+      leaf: i.isEven ? theme.treeA : theme.treeB,
+      shadow: false,
     );
-    canvas.drawCircle(at, 2.4, Paint()..color = theme.treeA);
   }
 }
 
@@ -478,26 +508,47 @@ void _paintTerraces(Canvas canvas, double width, double height, int seed) {
         ..strokeWidth = 2
         ..color = const Color(0xAA4F8052),
     );
+    for (var column = 0; column < 8; column++) {
+      paintFlora(
+        canvas,
+        Offset(-width * 0.4 + column * width * 0.11, y + 2),
+        kind: FloraKind.reed,
+        seed: seed + row * 11 + column,
+        height: 6,
+        colors: const FloraColors(
+          bark: Color(0xFF4F8052),
+          leaf: Color(0xFF6A9A58),
+          leafDark: Color(0xFF3E6A40),
+          bloom: Color(0xFFC4B060),
+        ),
+        shadow: false,
+      );
+    }
   }
 }
 
 void _paintOrchard(Canvas canvas, double width, double height, int seed) {
   final rng = Mulberry32(seed);
+  const colors = FloraColors(
+    bark: Color(0xFF6A4A30),
+    leaf: Color(0xFF5F8245),
+    leafDark: Color(0xFF3E5A38),
+    bloom: Color(0xFFD48848),
+  );
   for (var row = 0; row < 4; row++) {
     for (var column = 0; column < 7; column++) {
       final at = Offset(
         -width * 0.38 + column * width * 0.12,
         -height * 0.32 + row * height * 0.2,
       );
-      canvas.drawCircle(
-        at + const Offset(0.7, 0.8),
-        2.3,
-        Paint()..color = const Color(0x55403E2A),
-      );
-      canvas.drawCircle(
-        at,
-        1.8 + rng.nextDouble() * 0.7,
-        Paint()..color = const Color(0xFF5F8245),
+      paintFlora(
+        canvas,
+        at + const Offset(0, 4),
+        kind: FloraKind.broadleaf,
+        seed: seed + row * 17 + column,
+        height: 8 + rng.nextDouble() * 2,
+        colors: colors,
+        shadow: false,
       );
     }
   }
@@ -537,25 +588,27 @@ void _paintJungleTexture(
     for (final color in biomePalette(Biome.jungle).vegetation)
       Color.lerp(color, theme.snow, theme.winter ? 0.12 : 0)!,
   ];
-  for (var i = 0; i < 88; i++) {
+  for (var i = 0; i < 56; i++) {
     final at = Offset(
       (rng.nextDouble() - 0.5) * width * 0.94,
       (rng.nextDouble() - 0.5) * height * 0.94,
     );
-    final radius = 3.5 + rng.nextDouble() * 4.5;
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: at + const Offset(1.5, 2),
-        width: radius * 2.2,
-        height: radius * 1.35,
+    paintFlora(
+      canvas,
+      at + const Offset(0, 5),
+      kind: i.isEven ? FloraKind.fern : FloraKind.palm,
+      seed: seed + i * 23,
+      height: 13 + rng.nextDouble() * 7,
+      colors: FloraColors(
+        bark: const Color(0xFF3A4A32),
+        leaf: greens[i % greens.length],
+        leafDark: greens[(i + 1) % greens.length],
+        bloom: const Color(0xFF48A968),
+        snow: theme.snow,
+        shadow: const Color(0x44202B24),
       ),
-      Paint()..color = const Color(0x44202B24),
-    );
-    canvas.drawCircle(at, radius, Paint()..color = greens[i % greens.length]);
-    canvas.drawCircle(
-      at + Offset(-radius * 0.25, -radius * 0.28),
-      radius * 0.48,
-      Paint()..color = const Color(0x5548A968),
+      winter: theme.winter,
+      shadow: false,
     );
   }
 }
@@ -664,17 +717,19 @@ void _paintWadi(Canvas canvas, double width, double height, int seed) {
   );
   for (var i = 0; i < 3; i++) {
     final x = width * 0.25 + i * 5.0;
-    canvas.drawLine(
+    paintFlora(
+      canvas,
       Offset(x, height * 0.18),
-      Offset(x, height * 0.12),
-      Paint()
-        ..color = const Color(0xFF466C45)
-        ..strokeWidth = 1.5,
-    );
-    canvas.drawCircle(
-      Offset(x, height * 0.11),
-      3,
-      Paint()..color = const Color(0xFF47784A),
+      kind: FloraKind.palm,
+      seed: seed + i * 9,
+      height: 12,
+      colors: const FloraColors(
+        bark: Color(0xFF6A4A30),
+        leaf: Color(0xFF47784A),
+        leafDark: Color(0xFF466C45),
+        bloom: Color(0xFFC4B060),
+      ),
+      shadow: false,
     );
   }
 }

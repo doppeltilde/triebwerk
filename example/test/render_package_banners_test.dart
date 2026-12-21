@@ -39,6 +39,9 @@ void main() {
       'triebwerk_narrative_actors',
       _actorsBanner(),
     );
+    await _writeBanner(tester, out, 'triebwerk_npc_sheet', _sheetBanner());
+    await _writeBanner(tester, out, 'triebwerk_flora', _floraBanner());
+    await _writeBanner(tester, out, 'triebwerk_aquatic', _aquaticBanner());
     await tester.runAsync(_loadScreenshotFonts);
     await _writeBanner(
       tester,
@@ -92,6 +95,84 @@ Widget _trafficBanner() {
     size: _size,
     painter: _TrafficBannerPainter(sim: sim, camera: camera),
   );
+}
+
+Widget _sheetBanner() {
+  return CustomPaint(size: _size, painter: _SheetBannerPainter());
+}
+
+Widget _floraBanner() {
+  return CustomPaint(size: _size, painter: _FloraBannerPainter());
+}
+
+Widget _aquaticBanner() {
+  return CustomPaint(size: _size, painter: _AquaticBannerPainter());
+}
+
+class _AquaticBannerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFD7C49A),
+    );
+    paintAquatic(canvas, size, generateWaterBodies(19), seconds: 1.4);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _FloraBannerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFE7F0D8),
+    );
+    final kinds = FloraKind.values;
+    final columns = 6;
+    final rows = 2;
+    final cellW = size.width / columns;
+    final cellH = size.height / rows;
+    for (var i = 0; i < kinds.length; i++) {
+      final column = i % columns;
+      final row = i ~/ columns;
+      paintFlora(
+        canvas,
+        Offset(column * cellW + cellW / 2, row * cellH + cellH * 0.82),
+        kind: kinds[i],
+        seed: 5 + i * 9,
+        height: cellH * 0.62,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _SheetBannerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFD9D9D9),
+    );
+    final looks = SheetLook.lineup;
+    final slot = size.width / looks.length;
+    for (var i = 0; i < looks.length; i++) {
+      canvas.save();
+      canvas.translate(slot * i + slot / 2, 8);
+      canvas.scale(slot / 560);
+      canvas.translate(-240, 0);
+      BodyStage(debugGuides: false, look: looks[i]).paint(canvas, centerX: 240);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 Widget _actorsBanner() {

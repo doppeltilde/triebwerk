@@ -65,7 +65,7 @@ MapWorld generateTerrainWorld(int seed) {
   final theme = worldThemeForSeed(seed);
   final kinds = _pickKinds(random, theme);
   final coast = terrainCoast(seed);
-  final points = _layout(random, kinds, coast);
+  final points = _layout(random, kinds, coast, seed);
   final cultureIds = assignSettlementCultures(seed, {
     for (var i = 0; i < points.length; i++) i + 1: points[i],
   });
@@ -208,19 +208,24 @@ List<TerrainKind> _pickKinds(math.Random random, WorldTheme theme) {
   return kinds;
 }
 
-List<Offset> _layout(math.Random random, List<TerrainKind> kinds, int coast) {
+List<Offset> _layout(
+  math.Random random,
+  List<TerrainKind> kinds,
+  int coast,
+  int seed,
+) {
   final points = <Offset>[];
   for (final kind in kinds) {
     Offset? placed;
     for (var attempt = 0; attempt < 80; attempt++) {
       final point = _biasedPoint(random, kind, coast);
       final clear = points.every((other) => (other - point).distance >= 0.14);
-      if (clear && !inWater(point, coast)) {
+      if (clear && !inWater(point, seed)) {
         placed = point;
         break;
       }
     }
-    points.add(placed ?? _fallbackLand(points.length, coast, points));
+    points.add(placed ?? _fallbackLand(points.length, seed, points));
   }
   return points;
 }
@@ -260,13 +265,13 @@ Offset _biasedPoint(math.Random random, TerrainKind kind, int coast) {
   return Offset(x.clamp(0.08, 0.92), y.clamp(0.1, 0.9));
 }
 
-Offset _fallbackLand(int index, int coast, List<Offset> occupied) {
+Offset _fallbackLand(int index, int seed, List<Offset> occupied) {
   final preferred = _fallback(index);
   final candidates = <Offset>[
     for (var xi = 0; xi <= 30; xi++)
       for (var yi = 0; yi <= 30; yi++)
         Offset(0.05 + xi * 0.03, 0.05 + yi * 0.03),
-  ].where((point) => !inWater(point, coast));
+  ].where((point) => !inWater(point, seed));
   Offset? best;
   var bestScore = double.negativeInfinity;
   for (final candidate in candidates) {
@@ -288,7 +293,6 @@ Offset _fallbackLand(int index, int coast, List<Offset> occupied) {
 List<String> validateTerrainWorld(MapWorld world) {
   final failures = <String>[];
   final seed = world.terrainSeed ?? 0;
-  final coast = terrainCoast(seed);
   if (world.themeId != null && world.themeId != worldThemeForSeed(seed).id) {
     failures.add('world theme does not match the seed');
   }
@@ -300,7 +304,7 @@ List<String> validateTerrainWorld(MapWorld world) {
         location.dy > 1) {
       failures.add('location ${location.id} is outside map bounds');
     }
-    if (inWater(point, coast)) {
+    if (inWater(point, seed)) {
       failures.add('location ${location.id} is in water');
     }
   }

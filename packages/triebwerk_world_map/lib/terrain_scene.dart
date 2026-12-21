@@ -2,11 +2,14 @@ import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:triebwerk_aquatic/triebwerk_aquatic.dart';
+import 'package:triebwerk_flora/triebwerk_flora.dart';
 
 import 'atlas_model.dart';
 import 'biome.dart';
 import 'biome_cells.dart';
 import 'culture.dart';
+import 'flora_marks.dart';
 import 'map_lab_data.dart';
 import 'map_theme.dart';
 import 'road_router.dart';
@@ -61,9 +64,7 @@ void paintTerrainScene(
   );
   _paintBiomes(canvas, size, field, theme, season, era);
   paintTerrainRegions(canvas, size, regions, theme);
-  _paintWater(canvas, size, coast, theme, world, field);
-  _paintRivers(canvas, size, seed, theme, coast);
-  _paintLakes(canvas, size, seed, theme, coast);
+  _paintWater(canvas, size, coast, theme, world, field, seconds);
   _paintFeatures(canvas, size, field, network, world, seed, theme, coast);
   _paintRoads(canvas, network, theme, era);
   _paintHighways(canvas, network, theme, seed, era);
@@ -141,40 +142,20 @@ void _paintWater(
   MapTheme theme,
   MapWorld world,
   TerrainField field,
+  double seconds,
 ) {
-  final sea = coastPath(size, coast);
-  canvas.drawPath(
-    sea,
-    Paint()
-      ..color = theme.shore
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 26
-      ..strokeJoin = StrokeJoin.round
-      ..strokeCap = StrokeCap.round,
+  paintAquatic(
+    canvas,
+    size,
+    generateWaterBodies(world.terrainSeed ?? 0),
+    seconds: seconds,
+    colors: AquaticColors(
+      water: theme.water,
+      shore: theme.shore,
+      foam: theme.shore.withValues(alpha: 0.7),
+      ripple: theme.water.withValues(alpha: 0.45),
+    ),
   );
-  canvas.drawPath(
-    sea,
-    Paint()..color = Color.lerp(theme.water, const Color(0xFFB8E0E4), 0.18)!,
-  );
-  canvas.drawPath(sea, Paint()..color = theme.water);
-
-  canvas.save();
-  canvas.clipPath(sea);
-  final foam = Paint()
-    ..color = theme.shore.withValues(alpha: 0.35)
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 2
-    ..strokeCap = StrokeCap.round;
-  for (var row = 0; row < 6; row++) {
-    final y = size.height * (0.2 + row * 0.12);
-    final path = Path()..moveTo(0, y);
-    for (var x = 0.0; x <= size.width; x += 28) {
-      path.quadraticBezierTo(x + 7, y - 3, x + 14, y);
-      path.quadraticBezierTo(x + 21, y + 3, x + 28, y);
-    }
-    canvas.drawPath(path, foam);
-  }
-  canvas.restore();
 
   final name = world.title.replaceFirst('The ', '');
   final labelAt = switch (coast) {
@@ -202,68 +183,6 @@ void _paintWater(
   }
 }
 
-void _paintRivers(
-  Canvas canvas,
-  Size size,
-  int seed,
-  MapTheme theme,
-  int coast,
-) {
-  for (final river in generateRivers(seed)) {
-    if (river.points.length < 2) continue;
-    final path = Path()
-      ..moveTo(
-        river.points.first.dx * size.width,
-        river.points.first.dy * size.height,
-      );
-    for (var i = 1; i < river.points.length; i++) {
-      path.lineTo(
-        river.points[i].dx * size.width,
-        river.points[i].dy * size.height,
-      );
-    }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 10
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..color = theme.shore,
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..color = theme.water,
-    );
-  }
-}
-
-void _paintLakes(
-  Canvas canvas,
-  Size size,
-  int seed,
-  MapTheme theme,
-  int coast,
-) {
-  for (final lake in generateLakes(seed)) {
-    if (inWater(lake, coast)) continue;
-    final at = Offset(lake.dx * size.width, lake.dy * size.height);
-    canvas.drawOval(
-      Rect.fromCenter(center: at, width: 54, height: 36),
-      Paint()..color = theme.shore,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: at, width: 42, height: 26),
-      Paint()..color = theme.water,
-    );
-  }
-}
-
 void _paintFeatures(
   Canvas canvas,
   Size size,
@@ -286,7 +205,7 @@ void _paintFeatures(
       rng.nextDouble() * size.height,
     );
     final n = Offset(at.dx / size.width, at.dy / size.height);
-    if (inWater(n, coast)) continue;
+    if (inWater(n, seed)) continue;
     if (nearAnyRoad(at, network, 22)) continue;
     if (towns.any((town) => (town - at).distance < 48)) continue;
     final biome = field.sample(n.dx, n.dy).primary;
@@ -302,83 +221,22 @@ void _biomeCluster(
   Mulberry32 rng,
   MapTheme theme,
 ) {
-  canvas.drawOval(
-    Rect.fromCenter(center: at + _shadowShift, width: 18, height: 8),
-    Paint()..color = theme.shadow,
-  );
   final shades = [theme.treeA, theme.treeB, theme.treeC];
   final count = 2 + rng.nextInt(3);
+  final kind = floraKindForBiome(biome);
   for (var i = 0; i < count; i++) {
     final spot =
         at +
         Offset((rng.nextDouble() - 0.5) * 14, (rng.nextDouble() - 0.5) * 10);
-    final color = shades[i % shades.length];
-    switch (biome) {
-      case Biome.mountains || Biome.alpine:
-        canvas.drawPath(
-          Path()
-            ..moveTo(spot.dx, spot.dy - 10)
-            ..lineTo(spot.dx - 7, spot.dy + 6)
-            ..lineTo(spot.dx + 7, spot.dy + 6)
-            ..close(),
-          Paint()..color = Color.lerp(theme.landHill, color, 0.4)!,
-        );
-        canvas.drawPath(
-          Path()
-            ..moveTo(spot.dx, spot.dy - 10)
-            ..lineTo(spot.dx - 3, spot.dy - 4)
-            ..lineTo(spot.dx + 3, spot.dy - 4)
-            ..close(),
-          Paint()..color = theme.snow,
-        );
-      case Biome.desert:
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: spot, width: 4, height: 12),
-            const Radius.circular(2),
-          ),
-          Paint()..color = color,
-        );
-      case Biome.savanna:
-        canvas.drawRect(
-          Rect.fromCenter(
-            center: spot + const Offset(0, 4),
-            width: 2,
-            height: 8,
-          ),
-          Paint()..color = theme.railTie,
-        );
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: spot + const Offset(0, -2),
-            width: 14,
-            height: 6,
-          ),
-          Paint()..color = color,
-        );
-      case Biome.tundra:
-        canvas.drawCircle(spot, 3.5, Paint()..color = color);
-      case Biome.volcanic:
-        canvas.drawCircle(spot, 4, Paint()..color = theme.landDark);
-        canvas.drawCircle(
-          spot + const Offset(0, -2),
-          1.6,
-          Paint()..color = const Color(0xFFE07838),
-        );
-      default:
-        canvas.drawCircle(
-          spot,
-          5.5 + rng.nextDouble() * 2,
-          Paint()..color = color,
-        );
-        if (theme.winter) {
-          canvas.drawCircle(
-            spot + const Offset(0, -2),
-            1.8,
-            Paint()..color = theme.snow,
-          );
-        }
-    }
+    paintMapFlora(
+      canvas,
+      spot + const Offset(0, 6),
+      kind: kind,
+      seed: rng.nextInt(1 << 20) + i * 17,
+      height: 18 + rng.nextDouble() * 8,
+      theme: theme,
+      leaf: shades[i % shades.length],
+    );
   }
 }
 
@@ -512,7 +370,15 @@ void _paintPlazas(Canvas canvas, MapNetwork network, MapTheme theme) {
     canvas.drawCircle(at, 11, Paint()..color = theme.roadEdge);
     canvas.drawCircle(at, 7.5, Paint()..color = theme.road);
     canvas.drawCircle(at, 4, Paint()..color = theme.plaza);
-    canvas.drawCircle(at, 2, Paint()..color = theme.treeA);
+    paintMapFlora(
+      canvas,
+      at + const Offset(0, 3),
+      kind: FloraKind.bush,
+      seed: at.dx.round() * 31 + at.dy.round(),
+      height: 8,
+      theme: theme,
+      shadow: false,
+    );
   }
 }
 
@@ -683,10 +549,10 @@ void _paintTowns(
     final coast = terrainCoast(seed);
     final here = Offset(place.dx, place.dy);
     final coastal =
-        inWater(here, coast) ||
-        inWater(here + const Offset(0, 0.05), coast) ||
-        inWater(here + const Offset(0.04, 0.03), coast) ||
-        inWater(here + const Offset(-0.04, 0.03), coast);
+        inWater(here, seed) ||
+        inWater(here + const Offset(0, 0.05), seed) ||
+        inWater(here + const Offset(0.04, 0.03), seed) ||
+        inWater(here + const Offset(-0.04, 0.03), seed);
     if (coastal) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -844,13 +710,14 @@ void _paintTerrainLocation(
         final x = at.dx - 26 + rng.nextDouble() * 52;
         final y = at.dy - 16 + rng.nextDouble() * 28;
         final height = 11 + rng.nextDouble() * 9;
-        canvas.drawPath(
-          Path()
-            ..moveTo(x, y - height)
-            ..lineTo(x - 6, y + 3)
-            ..lineTo(x + 6, y + 3)
-            ..close(),
-          Paint()..color = theme.treeB,
+        paintMapFlora(
+          canvas,
+          Offset(x, y + 3),
+          kind: FloraKind.pine,
+          seed: rng.nextInt(1 << 20) + i,
+          height: height,
+          theme: theme,
+          leaf: theme.treeB,
         );
       }
     case 'mountain':
@@ -904,10 +771,14 @@ void _paintTerrainLocation(
           Rect.fromCenter(center: pond, width: 13, height: 6),
           Paint()..color = theme.water,
         );
-        canvas.drawLine(
-          pond + const Offset(0, -2),
-          pond + const Offset(1, -8),
-          line,
+        paintMapFlora(
+          canvas,
+          pond + const Offset(1, 2),
+          kind: FloraKind.reed,
+          seed: rng.nextInt(1 << 20) + i,
+          height: 10,
+          theme: theme,
+          shadow: false,
         );
       }
     case 'desert':
@@ -927,16 +798,28 @@ void _paintTerrainLocation(
             ..strokeWidth = 2,
         );
       }
+      for (var i = 0; i < 3; i++) {
+        paintMapFlora(
+          canvas,
+          at + Offset(-12 + i * 12.0, 8),
+          kind: FloraKind.cactus,
+          seed: rng.nextInt(1 << 20) + i,
+          height: 12,
+          theme: theme,
+        );
+      }
     case 'plains':
       for (var i = 0; i < 12; i++) {
         final x = at.dx - 23 + rng.nextDouble() * 46;
         final y = at.dy - 8 + rng.nextDouble() * 16;
-        canvas.drawLine(
+        paintMapFlora(
+          canvas,
           Offset(x, y + 4),
-          Offset(x + 1, y - 4),
-          Paint()
-            ..color = theme.treeA
-            ..strokeWidth = 1,
+          kind: FloraKind.grass,
+          seed: rng.nextInt(1 << 20) + i,
+          height: 8,
+          theme: theme,
+          shadow: false,
         );
       }
     case 'lake':
@@ -1391,19 +1274,18 @@ void _cultureMarker(Canvas canvas, Offset at, CultureKit kit, MapTheme theme) {
       canvas.drawRect(const Rect.fromLTWH(9, -7, 2, 19), Paint()..color = red);
       canvas.drawCircle(const Offset(10, -8), 2, Paint()..color = gold);
     case 'meeting tree':
-      canvas.drawRect(
-        const Rect.fromLTWH(-1.5, -1, 3, 13),
-        Paint()..color = const Color(0xFF6A4A30),
-      );
-      for (final canopy in const [
-        Rect.fromLTWH(-12, -10, 24, 13),
-        Rect.fromLTWH(-8, -15, 16, 10),
-      ]) {
-        canvas.drawOval(canopy, Paint()..color = red);
-      }
-      canvas.drawOval(
-        const Rect.fromLTWH(-5, -12, 10, 5),
-        Paint()..color = gold,
+      paintFlora(
+        canvas,
+        const Offset(0, 12),
+        kind: FloraKind.broadleaf,
+        seed: 19,
+        height: 26,
+        colors: FloraColors(
+          bark: const Color(0xFF6A4A30),
+          leaf: red,
+          leafDark: Color.lerp(red, gold, 0.35)!,
+          bloom: gold,
+        ),
       );
     case 'harbour sheds':
       canvas.drawLine(
@@ -1711,12 +1593,15 @@ void _paintLandmarks(
       case 'forest':
         for (var i = 0; i < 4; i++) {
           final x = at.dx - 8 + i * 5.3;
-          canvas.drawCircle(
-            Offset(x, at.dy + (i.isEven ? 1 : -1)),
-            4,
-            Paint()..color = i.isEven ? theme.treeA : theme.treeB,
+          paintMapFlora(
+            canvas,
+            Offset(x, at.dy + 7),
+            kind: mark.kind == 'forest' ? FloraKind.pine : FloraKind.broadleaf,
+            seed: i * 13 + at.dx.round(),
+            height: 14,
+            theme: theme,
+            leaf: i.isEven ? theme.treeA : theme.treeB,
           );
-          canvas.drawLine(Offset(x, at.dy + 3), Offset(x, at.dy + 7), line);
         }
       case 'quarry':
       case 'mine':
@@ -1788,10 +1673,14 @@ void _paintLandmarks(
       case 'orchard':
         for (var i = 0; i < 3; i++) {
           for (var row = 0; row < 2; row++) {
-            canvas.drawCircle(
-              at + Offset(-6 + i * 6, -2 + row * 5),
-              2.1,
-              Paint()..color = theme.treeA,
+            paintMapFlora(
+              canvas,
+              at + Offset(-6 + i * 6, 2 + row * 5),
+              kind: FloraKind.broadleaf,
+              seed: i * 7 + row * 11,
+              height: 9,
+              theme: theme,
+              shadow: false,
             );
           }
         }

@@ -17,6 +17,9 @@ SRC = DOCS / "src"
 PACKAGES = [
     "triebwerk_narrative_session",
     "triebwerk_narrative_actors",
+    "triebwerk_npc_sheet",
+    "triebwerk_flora",
+    "triebwerk_aquatic",
     "triebwerk_world_map",
     "triebwerk_traffic_sim",
 ]
@@ -28,6 +31,9 @@ NAV = [
         [
             ("triebwerk_narrative_session", "packages/triebwerk_narrative_session.html"),
             ("triebwerk_narrative_actors", "packages/triebwerk_narrative_actors.html"),
+            ("triebwerk_npc_sheet", "packages/triebwerk_npc_sheet.html"),
+            ("triebwerk_flora", "packages/triebwerk_flora.html"),
+            ("triebwerk_aquatic", "packages/triebwerk_aquatic.html"),
             ("triebwerk_world_map", "packages/triebwerk_world_map.html"),
             ("triebwerk_traffic_sim", "packages/triebwerk_traffic_sim.html"),
         ],

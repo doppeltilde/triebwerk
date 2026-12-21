@@ -14,6 +14,9 @@ PUBSPECS = [
     ROOT / "example" / "pubspec.yaml",
     ROOT / "packages" / "triebwerk_narrative_session" / "pubspec.yaml",
     ROOT / "packages" / "triebwerk_narrative_actors" / "pubspec.yaml",
+    ROOT / "packages" / "triebwerk_npc_sheet" / "pubspec.yaml",
+    ROOT / "packages" / "triebwerk_flora" / "pubspec.yaml",
+    ROOT / "packages" / "triebwerk_aquatic" / "pubspec.yaml",
     ROOT / "packages" / "triebwerk_world_map" / "pubspec.yaml",
     ROOT / "packages" / "triebwerk_traffic_sim" / "pubspec.yaml",
 ]
@@ -21,6 +24,9 @@ INTERNAL = [
     "triebwerk",
     "triebwerk_narrative_session",
     "triebwerk_narrative_actors",
+    "triebwerk_npc_sheet",
+    "triebwerk_flora",
+    "triebwerk_aquatic",
     "triebwerk_world_map",
     "triebwerk_traffic_sim",
 ]

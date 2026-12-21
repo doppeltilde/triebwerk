@@ -13,6 +13,7 @@ Public entry points are exported from `lib/triebwerk_narrative_actors.dart`.
 - Follows a path at constant speed (`WalkTrip`).
 - Holds runtime NPC and pet state (`NpcActorData`, `PetActorData`).
 - Paints characters, pets, and interior props.
+- Asks `triebwerk_flora` to paint indoor plants and flowers.
 
 ## Algorithms
 

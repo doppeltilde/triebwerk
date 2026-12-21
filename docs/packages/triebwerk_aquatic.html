@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>triebwerk_aquatic · Triebwerk</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <a class="brand" href="../index.html">Triebwerk</a>
+<div class="tag">Narrative game engine</div>
+<div class="section">Guide</div><ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../example.html">Example</a></li>
+<li><a href="../develop.html">Develop</a></li>
+</ul>
+<div class="section">Packages</div><ul>
+<li><a href="../packages/triebwerk_narrative_session.html">triebwerk_narrative_session</a></li>
+<li><a href="../packages/triebwerk_narrative_actors.html">triebwerk_narrative_actors</a></li>
+<li><a href="../packages/triebwerk_npc_sheet.html">triebwerk_npc_sheet</a></li>
+<li><a href="../packages/triebwerk_flora.html">triebwerk_flora</a></li>
+<li><a href="../packages/triebwerk_aquatic.html">triebwerk_aquatic</a></li>
+<li><a href="../packages/triebwerk_world_map.html">triebwerk_world_map</a></li>
+<li><a href="../packages/triebwerk_traffic_sim.html">triebwerk_traffic_sim</a></li>
+</ul>
+<div class="section">Reference</div><ul>
+<li><a href="../api/index.html">API</a></li>
+</ul>
+    </nav>
+    <main>
+      <h1 id="triebwerk-aquatic">triebwerk_aquatic</h1>
+<p><img src="../assets/packages/triebwerk_aquatic.png" alt="triebwerk_aquatic"></p>
+<p>Part of <a href="../index.html">Triebwerk</a>. Procedural aquatic environment generation for a 2D map. The same seed rebuilds the same ocean, lakes, rivers, and ponds.</p>
+<p>Public entry points are exported from <code>lib/triebwerk_aquatic.dart</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>The package is three systems:</p>
+<ol><li><strong>Water body generator</strong> builds oceans, lakes, rivers, and ponds.</li><li><strong>Water surface generator</strong> builds the shoreline, waves, foam, and ripples.</li><li><strong>Water simulation</strong> steps flow, currents, and land collisions.</li></ol>
+<h2 id="algorithms">Algorithms</h2>
+<h3 id="water-bodies">Water bodies</h3>
+<p><code>water_body.dart</code></p>
+<ul><li><strong>Simplex noise and domain warping</strong> move the coastline off a straight edge. One map side still holds the ocean (<code>seed.abs() % 4</code>).</li><li><strong>Hydraulic erosion</strong> drops water on land, walks downhill, and cuts channels where the slope can carry sediment.</li><li><strong>Voronoi watersheds</strong> assign every cell to the nearest basin site. Lakes sit in the lowest cell of a low basin.</li><li><strong>Flow fields</strong> point each land cell at its lowest neighbor. Rivers follow the cells that collect the most flow.</li><li><strong>Cellular automata</strong> flood neighboring cells that sit below a height threshold, so basins fill instead of staying as single dots.</li><li>Ponds are small local minima that survive the flood.</li></ul>
+<h3 id="water-surface">Water surface</h3>
+<p><code>water_surface.dart</code></p>
+<p>The shoreline is the land/ocean edge of the mask. Domain warping nudges those points. Waves are a sine lift along that edge. Foam is the even samples of the same edge. Ripples are rings around lakes and ponds.</p>
+<h3 id="water-simulation">Water simulation</h3>
+<p><code>water_sim.dart</code></p>
+<p>A coarse grid stores depth and a horizontal velocity. Each step applies a shallow-water update: velocity follows the depth gradient, depth changes from neighboring flux, and land cells stay dry. <code>currentAt</code> reads the current at a map point.</p>
+<h2 id="usage">Usage</h2>
+<pre><code>import &#x27;package:triebwerk_aquatic/triebwerk_aquatic.dart&#x27;;
+
+final bodies = generateWaterBodies(seed);
+paintAquatic(canvas, size, bodies, seconds: 1.2);</code></pre>
+      <footer>BSD 3-Clause License · <a href="https://github.com/doppeltilde/triebwerk">doppeltilde/triebwerk</a></footer>
+    </main>
+  </div>
+</body>
+</html>

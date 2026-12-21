@@ -11,6 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = [
     ROOT / "packages" / "triebwerk_narrative_session",
+    ROOT / "packages" / "triebwerk_npc_sheet",
+    ROOT / "packages" / "triebwerk_flora",
+    ROOT / "packages" / "triebwerk_aquatic",
     ROOT / "packages" / "triebwerk_world_map",
     ROOT / "packages" / "triebwerk_traffic_sim",
     ROOT / "packages" / "triebwerk_narrative_actors",

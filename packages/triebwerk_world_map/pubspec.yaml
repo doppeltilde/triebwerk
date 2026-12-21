@@ -1,6 +1,6 @@
 name: triebwerk_world_map
 description: Seeded world generation, terrain charts, and the world map painter.
-version: 0.0.1
+version: 0.0.2
 homepage: https://doppeltilde.github.io/triebwerk/packages/triebwerk_world_map.html
 repository: https://github.com/doppeltilde/triebwerk
 issue_tracker: https://github.com/doppeltilde/triebwerk/issues
@@ -17,6 +17,8 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.13.0
+  triebwerk_aquatic: ^0.0.2
+  triebwerk_flora: ^0.0.2
 
 dev_dependencies:
   flutter_test:

@@ -1,0 +1,24 @@
+name: triebwerk_npc_sheet
+description: Clothed character sheet for NPC portraits, hair, and outfits.
+version: 0.0.2
+homepage: https://doppeltilde.github.io/triebwerk/packages/triebwerk_npc_sheet.html
+repository: https://github.com/doppeltilde/triebwerk
+issue_tracker: https://github.com/doppeltilde/triebwerk/issues
+topics:
+  - game
+  - flutter
+  - character
+resolution: workspace
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

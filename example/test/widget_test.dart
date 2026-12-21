@@ -1,13 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:triebwerk_example/main.dart';
 
 void main() {
   testWidgets('playground lists every module', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(const TriebwerkExampleApp());
     expect(find.text('Triebwerk playground'), findsOneWidget);
     expect(find.text('World map'), findsOneWidget);
     expect(find.text('Narrative session'), findsOneWidget);
     expect(find.text('Walk and actors'), findsOneWidget);
+    expect(find.text('NPC sheet'), findsOneWidget);
+    expect(find.text('Flora'), findsOneWidget);
+    expect(find.text('Aquatic'), findsOneWidget);
     expect(find.text('Traffic'), findsOneWidget);
   });
 

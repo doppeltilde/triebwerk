@@ -11,6 +11,7 @@ Public entry points are exported from `lib/triebwerk_world_map.dart`.
 - Builds a `MapWorld` from a seed (`generateTerrainWorld`).
 - Builds a terrain chart: highways, railways, and land-use marks (`generateTerrainChart`).
 - Paints the chart with `WorldMapPainter`, including era restyles (`WorldEra`).
+- Asks `triebwerk_flora` to grow and paint trees, grass, reeds, and other plants.
 - Routes roads and rails onto land (`buildMapNetwork`).
 - Scores biome regions so the player can enter wilderness maps.
 
@@ -49,16 +50,11 @@ Public entry points are exported from `lib/triebwerk_world_map.dart`.
 
 Biomes: temperate, jungle, desert, badlands, savanna, mountains, alpine, boreal, steppe, tundra, wetlands, tropical coast, mediterranean, volcanic.
 
-### Coast mask
+### Water
 
-`coast_mask.dart`
+`coast_mask.dart` asks `triebwerk_aquatic` for the ocean. `terrainCoast(seed)` is still `seed.abs() % 4` and picks which edge holds the sea. `inWater` and `coastPath` read the generated ocean, so settlements, roads, and regions stay on land.
 
-- `terrainCoast(seed)` is `seed.abs() % 4` and picks which edge holds the sea.
-- The sea is a fixed polygon, mirrored or swapped for the other three sides.
-- **`inWater`** is an even-odd ray cast against that polygon.
-- **`coastPath`** draws the same polygon with quadratic mid-point curves.
-
-`TerrainField._inland` is a separate 0…1 distance from the sea edge, used by climate and rivers.
+`TerrainField._inland` is a separate 0…1 distance from that sea edge, used by climate.
 
 ### Voronoi biome cells
 
@@ -132,15 +128,7 @@ Names come from `generateCultureName`: pick a start and an end from the culture�
 
 `biome.dart`
 
-**`generateRivers`**
-
-- Propose 28 random points and keep the highest elevation as the source.
-- Walk up to 36 steps on the 8-neighborhood (axis steps and 0.7 diagonals).
-- Shuffle directions with Fisher–Yates, add a small wander, and take the neighbor with the lowest elevation.
-- Stop when the walk cannot descend or inland distance falls below `0.12`.
-- Keep the path only if it has more than three points.
-
-**`generateLakes`**: up to 40 rejection samples. Keep inland, low-elevation, wet points.
+`generateRivers` and `generateLakes` return the channels and lake centers built by `triebwerk_aquatic`. The world map paints the full water field, including ponds, shore foam, and currents.
 
 ### Biome-region placement
 
@@ -173,6 +161,12 @@ Normalized plot positions for a town interior, chosen by `StreetPattern`:
 `atlas_model.dart`
 
 `buildAtlasIndex` samples climate at each location and records biome, culture, and a child seed. `signature` concatenates those fields so a host can detect a changed world.
+
+### Vegetation paint
+
+`flora_marks.dart`
+
+Each vegetation mark calls `paintFlora` from `triebwerk_flora`, which rewrites an L-system, walks a turtle, and paints the grown mesh. Biome clusters pick a `FloraKind` from the sampled biome.
 
 ### Era and theme restyle
 

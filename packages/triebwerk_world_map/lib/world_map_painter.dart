@@ -1,9 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:triebwerk_flora/triebwerk_flora.dart';
 
+import 'coast_mask.dart';
 import 'map_lab_data.dart';
-import 'seeded_terrain.dart';
 import 'terrain_chart.dart';
 import 'terrain_scene.dart';
 import 'world_era.dart';
@@ -528,23 +529,28 @@ class WorldMapPainter extends CustomPainter {
 
     final pine = world.locationById(4);
     final cave = world.locationById(5);
-    final treePaint = Paint()
-      ..color = const Color(0xFF3E5A38)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
     final treeRandom = math.Random(9);
+    const pineColors = FloraColors(
+      bark: Color(0xFF5A4030),
+      leaf: Color(0xFF3E5A38),
+      leafDark: Color(0xFF2F4A32),
+      bloom: Color(0xFF6A7A48),
+    );
     for (var i = 0; i < 36; i++) {
       final center = Offset(
         (pine.dx + (treeRandom.nextDouble() - 0.5) * 0.14) * size.width,
         (pine.dy + (treeRandom.nextDouble() - 0.5) * 0.12) * size.height,
       );
       final height = 10 + treeRandom.nextDouble() * 10;
-      final path = Path()
-        ..moveTo(center.dx, center.dy - height)
-        ..lineTo(center.dx - 5, center.dy)
-        ..lineTo(center.dx + 5, center.dy)
-        ..close();
-      canvas.drawPath(path, treePaint);
+      paintFlora(
+        canvas,
+        center,
+        kind: FloraKind.pine,
+        seed: 9 + i * 17,
+        height: height,
+        colors: pineColors,
+        shadow: false,
+      );
     }
 
     final ridge = Paint()
@@ -725,14 +731,27 @@ class WorldMapPainter extends CustomPainter {
       ..color = const Color(0xFFF7F1E4)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
-    final grass = Paint()..color = const Color(0xFF7EA36A);
+    const islandFlora = FloraColors(
+      bark: Color(0xFF6A4A30),
+      leaf: Color(0xFF7EA36A),
+      leafDark: Color(0xFF4E7A48),
+      bloom: Color(0xFFD4C070),
+    );
     for (final location in world.locations) {
       final center = _at(size, location.dx, location.dy);
       final radius = location.locked ? 46.0 : 58.0;
       final island = _blob(center, radius, location.id);
       canvas.drawPath(island, sand);
       canvas.drawPath(island, sandEdge);
-      canvas.drawCircle(center.translate(0, 4), radius * 0.28, grass);
+      paintFlora(
+        canvas,
+        center.translate(0, 8),
+        kind: FloraKind.palm,
+        seed: location.id * 17,
+        height: radius * 0.42,
+        colors: islandFlora,
+        shadow: false,
+      );
     }
 
     for (final rock in const [Offset(0.62, 0.68), Offset(0.40, 0.16)]) {
@@ -850,7 +869,7 @@ class WorldMapPainter extends CustomPainter {
     final rect = Offset.zero & size;
     canvas.drawRect(rect, Paint()..color = const Color(0xFFD5E4C2));
 
-    final sea = _coastPath(size, terrainCoast(seed));
+    final sea = coastPath(size, seed);
     canvas.drawPath(sea, Paint()..color = const Color(0xFF8FCBE0));
     canvas.drawPath(
       sea,
@@ -895,9 +914,12 @@ class WorldMapPainter extends CustomPainter {
 
     switch (kind) {
       case 'forest':
-        final paint = Paint()
-          ..color = const Color(0xFF5E9A58)
-          ..style = PaintingStyle.fill;
+        const forestColors = FloraColors(
+          bark: Color(0xFF5A4030),
+          leaf: Color(0xFF5E9A58),
+          leafDark: Color(0xFF3E6A40),
+          bloom: Color(0xFF8AAA62),
+        );
         for (var i = 0; i < 14; i++) {
           final at =
               center +
@@ -906,13 +928,14 @@ class WorldMapPainter extends CustomPainter {
                 (random.nextDouble() - 0.5) * 70,
               );
           final height = 12 + random.nextDouble() * 14;
-          canvas.drawPath(
-            Path()
-              ..moveTo(at.dx, at.dy - height)
-              ..lineTo(at.dx - 6, at.dy)
-              ..lineTo(at.dx + 6, at.dy)
-              ..close(),
-            paint,
+          paintFlora(
+            canvas,
+            at,
+            kind: FloraKind.pine,
+            seed: seed + location.id * 31 + i,
+            height: height,
+            colors: forestColors,
+            shadow: false,
           );
         }
       case 'mountain':
@@ -1154,14 +1177,27 @@ class WorldMapPainter extends CustomPainter {
           ink,
         );
       case 'orchard':
-        final leaf = Paint()..color = const Color(0xFF2F6B3A);
+        const orchardColors = FloraColors(
+          bark: Color(0xFF6A4A30),
+          leaf: Color(0xFF2F6B3A),
+          leafDark: Color(0xFF245830),
+          bloom: Color(0xFFD48848),
+        );
         for (final spot in const [
-          Offset(-5, -3),
-          Offset(4, -4),
-          Offset(-3, 4),
-          Offset(5, 3),
+          Offset(-5, 4),
+          Offset(4, 3),
+          Offset(-3, 10),
+          Offset(5, 9),
         ]) {
-          canvas.drawCircle(at + spot, 3, leaf);
+          paintFlora(
+            canvas,
+            at + spot,
+            kind: FloraKind.broadleaf,
+            seed: spot.dx.round() * 11 + spot.dy.round(),
+            height: 10,
+            colors: orchardColors,
+            shadow: false,
+          );
         }
       case 'stones':
         for (final x in const [-6.0, 0.0, 6.0]) {
@@ -1231,30 +1267,6 @@ class WorldMapPainter extends CustomPainter {
         color: Color(0xFF243024),
       ),
     );
-  }
-
-  Path _coastPath(Size size, int side) {
-    const west = [
-      Offset(-0.04, -0.04),
-      Offset(0.26, 0.08),
-      Offset(0.18, 0.32),
-      Offset(0.30, 0.55),
-      Offset(0.16, 0.78),
-      Offset(0.24, 1.04),
-      Offset(-0.04, 1.04),
-    ];
-    List<Offset> points;
-    switch (side) {
-      case 1:
-        points = [for (final point in west) Offset(1 - point.dx, point.dy)];
-      case 2:
-        points = [for (final point in west) Offset(point.dy, point.dx)];
-      case 3:
-        points = [for (final point in west) Offset(point.dy, 1 - point.dx)];
-      default:
-        points = west;
-    }
-    return _smoothClosed(size, points);
   }
 
   void _paintRoutes(Canvas canvas, Size size) {
