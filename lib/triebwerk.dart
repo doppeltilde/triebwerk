@@ -6,6 +6,7 @@ library;
 
 export 'package:triebwerk_aquatic/triebwerk_aquatic.dart';
 export 'package:triebwerk_flora/triebwerk_flora.dart';
+export 'package:triebwerk_meadow/triebwerk_meadow.dart';
 export 'package:triebwerk_narrative_actors/triebwerk_narrative_actors.dart';
 export 'package:triebwerk_narrative_session/triebwerk_narrative_session.dart';
 export 'package:triebwerk_npc_sheet/triebwerk_npc_sheet.dart';

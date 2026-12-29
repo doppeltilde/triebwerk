@@ -42,6 +42,7 @@ void main() {
     await _writeBanner(tester, out, 'triebwerk_npc_sheet', _sheetBanner());
     await _writeBanner(tester, out, 'triebwerk_flora', _floraBanner());
     await _writeBanner(tester, out, 'triebwerk_aquatic', _aquaticBanner());
+    await _writeBanner(tester, out, 'triebwerk_meadow', _meadowBanner());
     await tester.runAsync(_loadScreenshotFonts);
     await _writeBanner(
       tester,
@@ -107,6 +108,24 @@ Widget _floraBanner() {
 
 Widget _aquaticBanner() {
   return CustomPaint(size: _size, painter: _AquaticBannerPainter());
+}
+
+// The committed triebwerk_meadow banner is the fscene 3D render produced
+// by `flutter run -d macos -t lib/meadow_3d_banner_main.dart` (the test
+// harness cannot render flutter_scene 3D in this SDK). This 2D painter
+// remains as a fallback that regenerates a flat side-view banner.
+Widget _meadowBanner() {
+  return CustomPaint(size: _size, painter: _MeadowBannerPainter());
+}
+
+class _MeadowBannerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    paintMeadow(canvas, size, generateMeadow(19), time: 2.0);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _AquaticBannerPainter extends CustomPainter {

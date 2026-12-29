@@ -20,6 +20,7 @@ PACKAGES = [
     "triebwerk_npc_sheet",
     "triebwerk_flora",
     "triebwerk_aquatic",
+    "triebwerk_meadow",
     "triebwerk_world_map",
     "triebwerk_traffic_sim",
 ]
@@ -34,6 +35,7 @@ NAV = [
             ("triebwerk_npc_sheet", "packages/triebwerk_npc_sheet.html"),
             ("triebwerk_flora", "packages/triebwerk_flora.html"),
             ("triebwerk_aquatic", "packages/triebwerk_aquatic.html"),
+            ("triebwerk_meadow", "packages/triebwerk_meadow.html"),
             ("triebwerk_world_map", "packages/triebwerk_world_map.html"),
             ("triebwerk_traffic_sim", "packages/triebwerk_traffic_sim.html"),
         ],

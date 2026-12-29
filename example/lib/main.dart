@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'screens/aquatic_screen.dart';
 import 'screens/flora_screen.dart';
+import 'screens/meadow_3d_screen.dart';
+import 'screens/meadow_screen.dart';
 import 'screens/session_screen.dart';
 import 'screens/sheet_screen.dart';
 import 'screens/traffic_screen.dart';
@@ -48,7 +50,8 @@ class PlaygroundHome extends StatelessWidget {
             'This app imports package:triebwerk/triebwerk.dart. '
             'A host can instead depend on triebwerk_narrative_session, '
             'triebwerk_narrative_actors, triebwerk_npc_sheet, '
-            'triebwerk_flora, triebwerk_aquatic, triebwerk_world_map, or '
+            'triebwerk_flora, triebwerk_aquatic, triebwerk_meadow, '
+            'triebwerk_world_map, or '
             'triebwerk_traffic_sim and import only that module.',
           ),
           const SizedBox(height: 20),
@@ -89,6 +92,19 @@ class PlaygroundHome extends StatelessWidget {
             module: 'triebwerk_aquatic',
             detail: 'See the generated ocean, lakes, and rivers.',
             onOpen: () => _open(context, const AquaticScreen()),
+          ),
+          _ModuleCard(
+            title: 'Meadow',
+            module: 'triebwerk_meadow',
+            detail: 'Watch an anime meadow grow: grass, trees, rocks, and sky.',
+            onOpen: () => _open(context, const MeadowScreen()),
+          ),
+          _ModuleCard(
+            title: 'Meadow 3D',
+            module: 'triebwerk_meadow + flutter_scene',
+            detail:
+                'The same seed as a realtime 3D world on fscene.dev. Drag to orbit.',
+            onOpen: () => _open(context, const Meadow3DScreen()),
           ),
           _ModuleCard(
             title: 'Traffic',

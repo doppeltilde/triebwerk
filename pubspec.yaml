@@ -18,6 +18,7 @@ workspace:
   - packages/triebwerk_npc_sheet
   - packages/triebwerk_flora
   - packages/triebwerk_aquatic
+  - packages/triebwerk_meadow
   - packages/triebwerk_world_map
   - packages/triebwerk_traffic_sim
   - example
@@ -30,6 +31,7 @@ dependencies:
   triebwerk_npc_sheet: ^0.0.2
   triebwerk_flora: ^0.0.2
   triebwerk_aquatic: ^0.0.2
+  triebwerk_meadow: ^0.0.3
   triebwerk_world_map: ^0.0.2
   triebwerk_traffic_sim: ^0.0.2
 
@@ -37,3 +39,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+
+# In a pub workspace the root names the app flutter_scene builds shader
+# variants for (see `dart run flutter_scene:shaders`).
+hooks:
+  user_defines:
+    flutter_scene:
+      shader_variants_app: example

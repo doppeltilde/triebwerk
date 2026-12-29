@@ -17,6 +17,7 @@ PUBSPECS = [
     ROOT / "packages" / "triebwerk_npc_sheet" / "pubspec.yaml",
     ROOT / "packages" / "triebwerk_flora" / "pubspec.yaml",
     ROOT / "packages" / "triebwerk_aquatic" / "pubspec.yaml",
+    ROOT / "packages" / "triebwerk_meadow" / "pubspec.yaml",
     ROOT / "packages" / "triebwerk_world_map" / "pubspec.yaml",
     ROOT / "packages" / "triebwerk_traffic_sim" / "pubspec.yaml",
 ]
@@ -27,6 +28,7 @@ INTERNAL = [
     "triebwerk_npc_sheet",
     "triebwerk_flora",
     "triebwerk_aquatic",
+    "triebwerk_meadow",
     "triebwerk_world_map",
     "triebwerk_traffic_sim",
 ]

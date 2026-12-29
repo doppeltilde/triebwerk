@@ -4,6 +4,22 @@ Triebwerk: A procedural 2D game generation engine.
 
 ## Packages
 
+![triebwerk_narrative_session screenshot](packages/triebwerk_narrative_session/banner.png)
+
+![triebwerk_narrative_actors screenshot](packages/triebwerk_narrative_actors/banner.png)
+
+![triebwerk_npc_sheet screenshot](packages/triebwerk_npc_sheet/banner.png)
+
+![triebwerk_flora screenshot](packages/triebwerk_flora/banner.png)
+
+![triebwerk_aquatic screenshot](packages/triebwerk_aquatic/banner.png)
+
+![triebwerk_meadow screenshot](packages/triebwerk_meadow/banner.png)
+
+![triebwerk_world_map screenshot](packages/triebwerk_world_map/banner.png)
+
+![triebwerk_traffic_sim screenshot](packages/triebwerk_traffic_sim/banner.png)
+
 | Package | Role |
 | --- | --- |
 | [`triebwerk`](.) | Umbrella library. Re-exports every module. |
@@ -12,10 +28,11 @@ Triebwerk: A procedural 2D game generation engine.
 | [`triebwerk_npc_sheet`](packages/triebwerk_npc_sheet) | Clothed NPC character sheet for portraits, hair, and outfits |
 | [`triebwerk_flora`](packages/triebwerk_flora) | L-system vegetation, foliage, and flora |
 | [`triebwerk_aquatic`](packages/triebwerk_aquatic) | Procedural aquatic environment generation |
+| [`triebwerk_meadow`](packages/triebwerk_meadow) | Anime-style meadow landscapes: grass, trees, rocks, sky, and painted light |
 | [`triebwerk_world_map`](packages/triebwerk_world_map) | Seeded world generation, terrain charts, world-map painting |
 | [`triebwerk_traffic_sim`](packages/triebwerk_traffic_sim) | Top-down traffic simulation with a renderer interface |
 
-`triebwerk_narrative_session` and `triebwerk_traffic_sim` are plain Dart. `triebwerk_narrative_actors`, `triebwerk_npc_sheet`, `triebwerk_flora`, `triebwerk_aquatic`, `triebwerk_world_map`, and the umbrella package use Flutter.
+`triebwerk_narrative_session` and `triebwerk_traffic_sim` are plain Dart. `triebwerk_narrative_actors`, `triebwerk_npc_sheet`, `triebwerk_flora`, `triebwerk_aquatic`, `triebwerk_meadow`, `triebwerk_world_map`, and the umbrella package use Flutter.
 
 Each module README lists the algorithms that module runs.
 

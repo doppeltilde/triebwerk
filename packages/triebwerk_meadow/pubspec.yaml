@@ -1,0 +1,24 @@
+name: triebwerk_meadow
+description: "Procedural anime-style meadow landscapes: grass, trees, rocks, sky, and painted light."
+version: 0.0.3
+homepage: https://doppeltilde.github.io/triebwerk/packages/triebwerk_meadow.html
+repository: https://github.com/doppeltilde/triebwerk
+issue_tracker: https://github.com/doppeltilde/triebwerk/issues
+topics:
+  - game
+  - flutter
+  - meadow
+resolution: workspace
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

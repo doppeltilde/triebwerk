@@ -10,9 +10,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_scene: ^0.25.1
+  hooks: ^2.2.0
   material_ui: ^1.13.0
   triebwerk:
     path: ../
+  triebwerk_meadow: ^0.0.3
+  vector_math: ^2.1.4
 
 dev_dependencies:
   flutter_test:
@@ -23,3 +27,19 @@ flutter:
   uses-material-design: true
   assets:
     - assets/maps/sample.json
+    - assets/textures/
+    - flutter_scene_generated/
+    - path: flutter_scene_generated/metal_ios/
+      platforms:
+        - ios
+    - path: flutter_scene_generated/metal_desktop/
+      platforms:
+        - macos
+    - path: flutter_scene_generated/opengl_es_vulkan/
+      platforms:
+        - android
+        - linux
+        - windows
+    - path: flutter_scene_generated/opengl_es/
+      platforms:
+        - web
